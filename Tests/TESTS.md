@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 145
+Total tests: 158
 
 ## AggressivePatientTests.cs
 
@@ -60,6 +60,24 @@ Total tests: 145
 | BedPick | `WoundsPickBestTendQuality` | a wounded patient gets the bed with the higher medical tend quality offset | a plain wooden bed set to medical (tend offset 0) and a hospital bed (+10%). | a wounded pawn picks between them, worse bed listed first. | the bed with the higher medical tend quality offset is chosen. |  |
 | BedPick | `SurgeryFlagBeatsStats` | the Surgery bed flag beats stats; a non-surgery patient falls back to a Surgery bed when it is the only one | a legendary hospital bed NOT marked Surgery and an awful one marked Surgery. | a surgery patient picks; then a wounded patient picks from the Surgery bed only. | the surgery patient gets the Surgery bed despite worse stats; the wounded patient falls back to the Surgery bed. |  |
 | BedPick | `FindBedForUsesSelection` | RestUtility.FindBedFor returns the need-based best hospital bed for a patient | a registered, wounded patient and two test hospital beds (wooden medical bed + hospital bed). | vanilla RestUtility.FindBedFor runs (Hospital postfix applies). | the result is the bed SelectBed picks from every valid hospital bed on the map (the save may have its own beds). |  |
+
+## BillingPinTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| Bill1 | `TendBillPinned` | tending bills clamp(medicine market value * 1.2, 0, 70) | a registered patient with a tendable wound and a colonist doctor. | the tend patch runs with herbal, industrial and ultratech medicine. | each tend adds clamp(medicine market value * 1.2, 0, 70); ultratech is capped at 70. |  |
+| Bill2 | `SurgeryTimeCost` | surgery time cost is workAmount / 100 * medicine skill | a patient and a recipe with only Medicine skill 5 and work amount 1000. | the surgery is billed. | the bill is 1000 / 100 * 5 = 50 (time cost only). |  |
+| Bill3 | `SurgeryFixedIngredient` | fixed ingredient priced by base market value x count; time cost 100 and materials 3000 clamps | recipes with time costs above 100 and with fixed ingredients (silver x20, gold x400). | they are billed. | time cost is clamped at 100; a fixed ingredient costs base market value * count (silver 1 * 20 = 20); the material total is clamped at 3000 (gold 10 * 400 = 4000 -> 3000). |  |
+| Bill4 | `SurgeryChoiceIngredient` | choice ingredient is priced from the cheapest allowed thing | a recipe whose ingredient is a choice between silver (1) and gold (10), count 5. | it is billed. | the cheapest allowed thing is used: 1 * 5 = 5 (plus time cost 50). |  |
+| Bill5 | `SurgeryMedicineIngredient` | medicine ingredient is priced count * medical care level * 15 | a recipe asking for 2 medicine of any kind (category Medicine) and each medical care level. | it is billed. | medicine is charged at count * medCare * 15: herbal 2 -> 60, normal 3 -> 90, best 4 -> 120 (plus time 50). |  |
+| Bill6 | `SurgeryMinimum` | a recipe without cost is billed clamp(workAmount / 100, 10, 100) | modded-style recipes with no skill requirement and no ingredients. | they are billed. | a completed surgery is never free: clamp(workAmount / 100, 10, 100) (500 -> 10 min, 3000 -> 30, 20000 -> 100). |  |
+| Bill7 | `BillCap` | the bill is clamped to 0..4000 by both add paths | a patient with bill 3990. | 100 is added through AddToBill and through AddSurgeryBill; then a negative amount is added. | the bill is capped at 4000 and never drops below 0. |  |
+| Bill8 | `FailedSurgeryResets` | a failed surgery resets the bill to 0 | a registered patient with bill 50 and a failed surgery. | HospitalMapComponent.SurgeryFailed runs. | the bill is 0 and SurgeryFailedTick is the current tick. |  |
+| Bill9 | `PayoutMultiplier` | payout is bill * SilverMultiplier | a patient with bill 100 and SilverMultiplier 0.5, 1 and 2. | the expected payout is calculated. | it is 50, 100 and 200. |  |
+| Bill10 | `PatientLeavesPayout` | PatientLeaves places bill * multiplier silver, clamped at 4000 | a registered patient with bill 100 (multiplier 0.5, 1, 2) and one with bill 3000 (multiplier 2). | the patient leaves (PatientLeaves). | the silver placed is 50, 100, 200, and 4000 for the large bill (payout clamped at 4000). |  |
+| Bill11 | `GoodwillBands` | goodwill by patient rating band, scaled by GoodwillGainMultiplier | a patient whose mood rose by 1.0, 0.2429, 0.2143 and 0.1857 since arrival (score 3.5, 0.85, 0.75, 0.65). | goodwill is calculated with GoodwillGainMultiplier 1 and 2. | base goodwill is 5, 4, 3 and 2 (x multiplier, rounded). |  |
+| Bill12 | `BaseFee` | the base fee of a new wound or disease patient is 10 | new patients of each wound kind and a disease patient. | the arrival injury code sets up the patient data. | the starting bill (base fee) is 10. |  |
+| Bill13 | `InfuserPrice` | IV Drug Infuser price rule (medicine: tend rule, other: administer rule) | the IV Drug Infuser price helper. | the price of a medicine and of a non-medicine drug is asked. | medicine = clamp(base value * 1.2, 0, 70), other = max(base value, 10). | mod global::Hospital.Compat.SupportedMods.IVDrugInfuser |
 
 ## BugFixTests.cs
 
