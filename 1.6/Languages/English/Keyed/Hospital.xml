@@ -59,6 +59,12 @@
     <MceAcceptDangerTooltip>When enabled, mass casualty events can happen while enemies such as manhunters are on the map. When disabled, they wait until the map is safe. Dangerous weather is governed by "Allow patients during danger".\n\nDefault: Enabled</MceAcceptDangerTooltip>
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Multiplies the amount patients pay for treatment.\n\nDefault: 100%</SilverMultiplierTooltip>
+    <HospitalBillingRuleset>Billing ruleset</HospitalBillingRuleset>
+    <HospitalBillingRulesetTooltip>Chooses the rules used to price treatment, pay out silver and award goodwill. "Original" is the billing of Hospital (Fork) 3.0.x.\n\nChange the ruleset only when there are no patients in the hospital: a bill that was started under one ruleset is finished under the other.\n\nDefault: Original</HospitalBillingRulesetTooltip>
+    <HospitalBillingRuleset_Original>Original</HospitalBillingRuleset_Original>
+    <HospitalBillingCompare>Compare billing with (dev mode)</HospitalBillingCompare>
+    <HospitalBillingCompareTooltip>Dev mode only. Writes the price this ruleset would have charged next to the real one in the log, e.g. "+12 (Original: +8)". Never changes a bill.\n\nDefault: None</HospitalBillingCompareTooltip>
+    <HospitalBillingCompareNone>None</HospitalBillingCompareNone>
     <!-- economy / difficulty -->
     <HospitalModName>Hospital</HospitalModName>
     <EconomySettings>Economy</EconomySettings>

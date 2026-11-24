@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Hospital.Billing;
 using Hospital.Patches;
 using Hospital.Utilities;
 using RimWorld;
@@ -405,7 +406,11 @@ namespace Hospital
         public void PatientArrived(Pawn pawn, PatientData data)
         {
             Patients.Add(pawn, data);
-            if (Prefs.DevMode) PatientUtility.LogBill(pawn, data.Bill, data.Bill, "base fee");
+            if (Prefs.DevMode)
+            {
+                var feeContext = new BillingContext(pawn, data, this);
+                PatientUtility.LogBill(pawn, data.Bill, data.Bill, "base fee", BillingRulesets.ComparePrice(ruleset => ruleset.BaseFee(feeContext)));
+            }
             MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
         }
         
@@ -440,9 +445,14 @@ namespace Hospital
         {
             if (Patients.TryGetValue(pawn, out var patientData) && !patientData.Dismissed)
             {
-                float silver = PatientUtility.CalculateSilverToReceive(pawn, patientData);
-                silver = Mathf.Clamp(silver, 0, 4000);
-                if (Prefs.DevMode) Log.Message($"[Hospital] Bill paid {pawn.LabelShort}: {silver:0.#} silver (bill {patientData.Bill:0.#})");
+                var payoutContext = new BillingContext(pawn, patientData, this);
+                float silver = BillingRulesets.Active.FinalPayout(payoutContext, BillingRulesets.Active.Payout(payoutContext));
+                if (Prefs.DevMode)
+                {
+                    var other = BillingRulesets.Compare;
+                    string compared = other != null ? $" ({other.Id}: {other.FinalPayout(payoutContext, other.Payout(payoutContext)):0.#})" : "";
+                    Log.Message($"[Hospital] Bill paid {pawn.LabelShort}: {silver:0.#} silver{compared} (bill {patientData.Bill:0.#})");
+                }
 
                 // Goodwill and the departure message are not conditional on the bill. A patient
                 // can legitimately owe nothing - an implant install inflicts no wound, so nothing
@@ -523,7 +533,7 @@ namespace Hospital
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
                 if (Prefs.DevMode) Log.Message($"[Hospital] Bill reset {pawn.LabelShort} (was {patientData.Bill:0.#}, surgery failed)");
-                patientData.Bill = 0f;
+                BillingRulesets.Active.OnSurgeryFailed(new BillingContext(pawn, patientData, this));
                 patientData.SurgeryFailedTick = Find.TickManager.TicksGame;
                 // Temporary: the patient stays registered and recovers; Trigger_SentAway sends them home afterwards.
             }
@@ -667,14 +677,10 @@ namespace Hospital
             return Patients.TryGetValue(pawn, out patientData);
         }
 
-        public void AddSurgeryBill(Pawn pawn, float amount, string reason = null)
+        public void AddSurgeryBill(Pawn pawn, float amount, string reason = null, float? compared = null)
         {
             if (pawn == null) return;
-            if (!Patients.TryGetValue(pawn, out var patientData)) return;
-            float before = patientData.Bill;
-            patientData.Bill += amount;
-            patientData.Bill = Mathf.Clamp(patientData.Bill, 0, 4000);
-            PatientUtility.LogBill(pawn, patientData.Bill - before, patientData.Bill, reason);
+            PatientUtility.ApplyBill(pawn, this, amount, reason, compared);
         }
     }
 

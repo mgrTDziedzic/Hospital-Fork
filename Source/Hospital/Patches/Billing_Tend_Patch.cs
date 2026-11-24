@@ -1,3 +1,4 @@
+using Hospital.Billing;
 using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
@@ -22,7 +23,8 @@ public class Billing_Tend_Patch
                 doctor != patient
                 && medicine != null && patient.IsPatient(out hospitalMapComponent))
             {
-                patient.AddToBill(hospitalMapComponent, Mathf.Clamp(medicine.MarketValue * 1.2f, 0, 70),
+                var context = new BillingContext(patient, null, hospitalMapComponent) { Item = medicine };
+                patient.AddToBill(hospitalMapComponent, ruleset => ruleset.PriceTend(context),
                     Prefs.DevMode ? "tend: " + medicine.def.label : null);
             }
         }
