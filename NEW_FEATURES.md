@@ -77,6 +77,12 @@ and the patient's Bio tab. When a wounded or sick patient leaves, the message ad
 to the story. Surgery and mass casualty patients get none. The mod setting "Show patient backstories"
 (default on) hides them.
 
+### Billing rulesets
+- The mod settings (Economy) have a "Billing ruleset" option. The default, "Original", is the
+  billing of Hospital (Fork) 3.0.x. Other rulesets ("Billing vX.X") will be added later.
+- Change it only when there are no patients in the hospital; a change applies at once to
+  all patients.
+
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
 added again.

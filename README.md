@@ -28,6 +28,15 @@ report any problems with this fork here, not to the original author.
 - [PLANNED_FEATURES.md](PLANNED_FEATURES.md) - features and ideas planned for the future
 - [KNOWN_ISSUES.md](KNOWN_ISSUES.md) - known problems in the version on the Steam Workshop
 
+## Billing rulesets
+
+The rules that price treatment, pay out silver and award goodwill form a "billing ruleset".
+The mod settings (Economy) have a "Billing ruleset" option. The default, "Original", is the
+billing of Hospital (Fork) 3.0.x and stays unchanged. Further rulesets will be added as
+"Billing vX.X" and can be chosen there. A change applies at once to every patient, also to the
+payout of a bill that was started under the previous ruleset. I advise switching only when
+there are no patients in the hospital. The silver multiplier still applies on top of any ruleset.
+
 ## Ideas and suggestions
 
 Have an idea for the mod? Feel free to suggest it on

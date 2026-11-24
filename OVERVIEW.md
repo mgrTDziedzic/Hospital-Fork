@@ -92,7 +92,7 @@ their satisfaction, time spent in the hospital and current bill. From here you c
 - Prevent incapacitated arrivals: patients arrive hurt but still able to walk. Turn it off for
   tougher mass casualty events with downed patients you have to rescue.
 - Show patient landing pads: the larger cosmetic landing pads in the build menu.
-- Economy: silver multiplier.
+- Economy: silver multiplier, billing ruleset.
 - Difficulty: goodwill gain multiplier, goodwill loss on patient death and on
   surgery failure, whether deaths not caused by you also cost goodwill, disease and wound severity multipliers, sedation time of aggressive patients.
 
