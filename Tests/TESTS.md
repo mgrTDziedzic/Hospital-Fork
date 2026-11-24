@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 158
+Total tests: 162
 
 ## AggressivePatientTests.cs
 
@@ -78,6 +78,15 @@ Total tests: 158
 | Bill11 | `GoodwillBands` | goodwill by patient rating band, scaled by GoodwillGainMultiplier | a patient whose mood rose by 1.0, 0.2429, 0.2143 and 0.1857 since arrival (score 3.5, 0.85, 0.75, 0.65). | goodwill is calculated with GoodwillGainMultiplier 1 and 2. | base goodwill is 5, 4, 3 and 2 (x multiplier, rounded). |  |
 | Bill12 | `BaseFee` | the base fee of a new wound or disease patient is 10 | new patients of each wound kind and a disease patient. | the arrival injury code sets up the patient data. | the starting bill (base fee) is 10. |  |
 | Bill13 | `InfuserPrice` | IV Drug Infuser price rule (medicine: tend rule, other: administer rule) | the IV Drug Infuser price helper. | the price of a medicine and of a non-medicine drug is asked. | medicine = clamp(base value * 1.2, 0, 70), other = max(base value, 10). | mod global::Hospital.Compat.SupportedMods.IVDrugInfuser |
+
+## BillingRulesetTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| BillRules1 | `RegistryAndFallback` | registry has Original; an unknown or empty saved id falls back to Original | the registry. | Original is looked up and the setting holds "Original", an unknown id or an empty id. | Get returns an OriginalRuleset (null for unknown); Active is Original in all three cases. |  |
+| BillRules2 | `SwitchingChangesActive` | switching the setting changes the ruleset used by the next charge | a registered non-experimental stub ruleset that charges 77 per tend. | the setting is switched to it and back. | Active changes immediately and a tend is billed 77, then the Original price again. |  |
+| BillRules3 | `ExperimentalNeedsDevMode` | an experimental ruleset needs dev mode (listed and active only then) | an experimental stub selected in the settings. | dev mode is on, then off. | on: it is listed and active. off: it is not listed and Active falls back to Original. |  |
+| BillRules4 | `CompareDoesNotChangeBill` | the comparison ruleset is log-only and never changes a bill | Original active and a stub (77 per tend) selected as the comparison ruleset in dev mode. | a patient is tended. | the bill is the same as without the comparison; the comparison ruleset is reported as Compare only in dev mode. |  |
 
 ## BugFixTests.cs
 
