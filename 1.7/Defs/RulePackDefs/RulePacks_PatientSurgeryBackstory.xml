@@ -69,7 +69,6 @@
         <li>hosp_needp->made up [PATIENT_possessive] mind to [SURGERY_label]</li>
         <li>hosp_needp->came in to [SURGERY_label]</li>
         <li>hosp_needp(SURGERY_ending==True)->decided [PATIENT_pronoun] had to [SURGERY_label]</li>
-        <li>hosp_needp(SURGERY_ending==True)->had no other option than to [SURGERY_label]</li>
         <li>hosp_needp(SURGERY_ending==True,p=0.3)->heard from the [hosp_medic] that the only choice was to [SURGERY_label]</li>
         <li>hosp_needp(SURGERY_ending==True,p=0.3)->agreed with the [hosp_medic] that it was time to [SURGERY_label]</li>
         <li>hosp_tail->[PATIENT_pronoun] [hosp_needp].</li>
