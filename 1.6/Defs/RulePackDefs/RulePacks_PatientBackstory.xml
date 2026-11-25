@@ -58,7 +58,7 @@
         <li>hosp_twist->[PATIENT_possessive] [PersonAlly] shouted something about [ConceptBadass]</li>
         <li>hosp_twist->the [AdjectiveAngsty] [PersonJob] began a lecture about [ConceptAngsty]</li>
         <li>hosp_twist->a stranger from [hosp_town] sneezed</li>
-        <li>hosp_twist->the [Animal] named [hosp_petname] got loose</li>
+        <li>hosp_twist->the [Animal] got loose</li>
         <li>hosp_twist->someone left the [NaturalObject] in the wrong place</li>
         <li>hosp_twist->the [TerrainFeature] turned out to be steeper than it looked</li>
 
@@ -173,7 +173,7 @@
         <li>act_blunt->being hugged by the [AdjectiveLarge] [Animal]</li>
         <li>act_blunt->debating [TalkTopicHeavy] with the [PersonJob] a bit too passionately</li>
         <li>act_blunt->sparring with the [PersonBadass] for fun</li>
-        <li>act_blunt->chasing a runaway [Animal] named [hosp_petname]</li>
+        <li>act_blunt->chasing a runaway [Animal]</li>
 
         <li>act_sharp->shaving with a straight razor</li>
         <li>act_sharp->butchering the [Animal]</li>
@@ -189,9 +189,9 @@
         <li>act_sharp->juggling knives at a festival</li>
         <li>act_sharp->slicing bread</li>
         <li>act_sharp->opening a crate with a dull knife</li>
-        <li>act_sharp->carving a portrait of [hosp_petname] the [Animal]</li>
+        <li>act_sharp->carving a portrait of the [Animal]</li>
         <li>act_sharp->trimming the [AdjectiveLarge] [Animal]'s claws</li>
-        <li>act_sharp->shaving the [Animal] named [hosp_petname]</li>
+        <li>act_sharp->shaving the [Animal]</li>
         <li>act_sharp->slicing [Vegetable] for the [Community] cooking contest</li>
         <li>act_sharp->opening a parcel from [hosp_bizname] [hosp_business] with a rusty [Weapon]</li>
         <li>act_sharp->teaching the [PersonJob] to juggle knives</li>
@@ -214,7 +214,6 @@
         <li>act_any->sitting quietly</li>
         <li>act_any->writing a song about [ConceptAngsty]</li>
         <li>act_any->writing a letter to [PATIENT_possessive] [PersonFamily] about [ConceptBadass]</li>
-        <li>act_any->naming the [Animal] [hosp_petname]</li>
         <li>act_any->arguing with the [PersonJob] about [TalkTopicHeavy]</li>
         <li>act_any->inspecting the [NaturalObject] out of [hosp_curious] curiosity</li>
         <li>act_any->joining the [AdjectiveBadass] [Animal] [hosp_group]</li>
@@ -228,7 +227,6 @@
       <rulesFiles>
         <li>hosp_business->Words/Nouns/BusinessTypes</li>
         <li>hosp_bizname->Names/Business</li>
-        <li>hosp_petname->Names/Animal_Unisex</li>
         <li>hosp_town->Names/OutlanderTown</li>
         <li>hosp_curious->Words/Adjectives/Curious</li>
         <li>hosp_group->Words/Nouns/GroupNames</li>

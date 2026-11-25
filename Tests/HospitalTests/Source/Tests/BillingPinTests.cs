@@ -77,8 +77,8 @@ namespace HospitalTests
         }
 
         // Given: a registered patient with a tendable wound and a colonist doctor.
-        // When:  the tend patch runs with herbal, industrial and ultratech medicine.
-        // Then:  each tend adds clamp(medicine market value * 1.2, 0, 70); ultratech is capped at 70.
+        // When:  the tend patch runs with herbal, industrial and ultratech medicine, then with ultratech temporarily worth 100.
+        // Then:  each tend adds clamp(medicine market value * 1.2, 0, 70); a medicine whose value is raised for the test (ultratech set to 100, restored afterwards) is capped at 70.
         [HospitalTest("Bill1: tending bills clamp(medicine market value * 1.2, 0, 70)")]
         public static void TendBillPinned(TestContext ctx)
         {
@@ -95,11 +95,24 @@ namespace HospitalTests
                 Billing_Tend_Patch.BillPatientsForMedicine.Prefix(doctor, patient, medicine);
                 AssertBill(Mathf.Clamp(medicine.MarketValue * 1.2f, 0f, 70f), data.Bill - before, "tend " + def.defName);
             }
-            var ultra = (Medicine)ctx.Track(ThingMaker.MakeThing(ThingDefOf.MedicineUltratech));
-            Assert.True(ultra.MarketValue * 1.2f > 70f, "precondition: ultratech value * 1.2 exceeds the cap");
-            float b = data.Bill;
-            Billing_Tend_Patch.BillPatientsForMedicine.Prefix(doctor, patient, ultra);
-            AssertBill(70f, data.Bill - b, "ultratech tend is capped at 70");
+            // Vanilla ultratech is worth 50 (60 after the factor), below the cap, so the cap is tested with a temporarily raised base value.
+            var ultraDef = ThingDefOf.MedicineUltratech;
+            float originalValue = ultraDef.GetStatValueAbstract(StatDefOf.MarketValue);
+            try
+            {
+                ultraDef.SetStatBaseValue(StatDefOf.MarketValue, 100f);
+                StatDefOf.MarketValue.Worker.TryClearCache();
+                var rich = (Medicine)ctx.Track(ThingMaker.MakeThing(ultraDef));
+                Assert.True(rich.MarketValue * 1.2f > 70f, "precondition: raised value * 1.2 exceeds the cap");
+                float b = data.Bill;
+                Billing_Tend_Patch.BillPatientsForMedicine.Prefix(doctor, patient, rich);
+                AssertBill(70f, data.Bill - b, "a medicine worth more than the cap is capped at 70");
+            }
+            finally
+            {
+                ultraDef.SetStatBaseValue(StatDefOf.MarketValue, originalValue);
+                StatDefOf.MarketValue.Worker.TryClearCache();
+            }
         }
 
         // Given: a patient and a recipe with only Medicine skill 5 and work amount 1000.

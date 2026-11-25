@@ -401,6 +401,9 @@ public class SurgeryUtility
 
 	        // Mark that this patient has a pending surgery that needs billing
 	        patientData.HasPendingSurgeryBill = true;
+	        patientData.BackstorySurgery = selectedRecipe.defName; // for the generated backstory
+	        patientData.BackstoryPart = BackstoryUtility.PartLabel(part);
+	        patientData.BackstoryPartGroup = BackstoryUtility.PartGroupOf(part.def).ToString();
 
 	        return false;
         }

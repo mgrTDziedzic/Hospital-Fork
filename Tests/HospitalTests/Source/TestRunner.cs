@@ -62,6 +62,7 @@ namespace HospitalTests
                 r.SkipReason = "DLC " + attr.RequiresDlc;
                 return r;
             }
+            Log.Message("[HospitalTests] running " + r.Name); // a freeze shows where the run stopped
             var ctx = new TestContext();
             var sw = Stopwatch.StartNew();
             LogCapture.Begin();

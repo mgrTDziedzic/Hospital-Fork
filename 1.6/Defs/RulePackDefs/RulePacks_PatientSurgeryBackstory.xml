@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Generated backstory of a patient who came for an operation (see Utilities/BackstoryUtility.cs). Counterpart of
+       Hospital_WoundBackstory / Hospital_DiseaseBackstory; it explains why the patient needs this surgery.
+       Roots: r_backstory (arrival text), r_leave (leave message) and activity. EVERY r_backstory and r_leave line,
+       including the sub-rules it expands (hosp_story_*), must contain [activity]: the leave line mentions it, so the
+       backstory has to introduce it (enforced by test Story23).
+
+       Symbols and constants injected by the code:
+         SURGERY_category  Generic / Prosthetic / Implant / Organ / Cure / Cosmetic. Prosthetic = the operated part was lost (install recipe on a
+                           part that can be amputated), Organ = the part failed (install recipe on a part that cannot be amputated, e.g. heart, liver),
+                           Cure = remove a hediff or part, Implant = install an implant, Cosmetic = Plasteel Surgery "Increase beauty" only,
+                           Generic = everything else (also Decrease beauty, body types, sex change, unknown or modded surgeries).
+         SURGERY_partGroup Other / Liver / Kidney / Heart / Lung / Stomach / Limb / Head. The part theme. Always Other unless the category is
+                           Prosthetic, Organ or Cure AND the part is known, so the group pools never apply to the other categories.
+         SURGERY_ending    True for Prosthetic / Organ / Cure: the sentence rule hosp_end exists for them (see below).
+         SURGERY_natural   True for natural part installs (organ transplants): they get their own leave lines, never "the new part".
+         SURGERY_hasPart   True when the operated part is known. Old data or a missing part: False.
+         [SURGERY_label]   the recipe as a verb phrase, lower case, text after a colon only ("install bionic arm", "reduce fat"). It is inserted as is,
+                           with no article, and is only used after "to" (inside hosp_need). Without a known recipe: "have an operation".
+         [SURGERY_part]    the lower-case part label ("left kidney"). Without a known part: "insides".
+
+       Clause rules (use them instead of the symbols above):
+         [hosp_need]   a verb phrase for the subject [PATIENT_nameDef], always ending in "to [SURGERY_label]". Decisions ("wants to", "decided to") for
+                       every category; necessity ("now needs a doctor to", "the only option now is to", "no other option than to") only when
+                       SURGERY_ending==True. Write "[PATIENT_nameDef] [hosp_need]". Never put "now" in front of it.
+                       [SURGERY_label] is "get a new <part>" for natural installs (transplants) with a known part.
+         Themed part groups: [activity] comes ONLY from the group pool (no act_any, no category pool). Twist lines ("when [hosp_twist]") exist only with [hosp_end].
+         [hosp_needp]  the same need after [PATIENT_pronoun] (past tense only). [hosp_tail] is a whole closing sentence ("[PATIENT_pronoun] decided to ...", "Now the only option is to ...").
+         Names: a full backstory uses [PATIENT_nameDef] at most twice (test Story26): the cause names the patient once, hosp_end and hosp_tail use the pronoun.
+         [hosp_end]    only when SURGERY_ending==True. A clause that fits after "and" / "but" / a comma and says what happened to the part,
+                       chosen by category: Prosthetic names the lost part, Organ NEVER says the organ was lost (it failed, it was too much for it, ...),
+                       Cure notices something wrong with the part. It never starts a sentence.
+         [hosp_lostpart] "[PATIENT_possessive] [SURGERY_part]", or "a body part" when the part is unknown. Use it after "lost", "left", ...
+       The group pools (r_backstory with SURGERY_partGroup==X, activity with SURGERY_partGroup==X) hold the dedicated cause sentences and activities of
+       one part theme; their endings come from hosp_end, i.e. from the category. Category pools of Prosthetic / Organ / Cure carry SURGERY_partGroup==Other.
+
+       Pronoun rule: no present-tense verb directly after [PATIENT_pronoun] ("they wants"): use [PATIENT_nameDef], past tense or impersonal phrasing.
+       The resolved activity is injected into r_backstory and r_leave, so it must stay a standalone gerund phrase
+       that fits after "while", "after", "since", "doing things like", "memory of" and "kept".
+       Pawn symbols use the PATIENT_ prefix. Faction and title lines use the constants PATIENT_faction (defName),
+       PATIENT_royalInCurrentFaction and PATIENT_factionLeader; a missing constant never matches.
+       Own word files use the hosp_ prefix (same as the wound pack); other symbols come from vanilla GlobalUtility.
+       Articles: only "the" (or a fixed adjective) in front of word symbols, because word-file entries may start with
+       a vowel. No plurals by appending "s". The AnimalGroups entries all start with a consonant, so "a [AnimalGroup]" is safe. -->
+  <RulePackDef>
+    <defName>Hospital_SurgeryBackstory</defName>
+    <rulePack>
+      <rulesStrings>
+        <!-- The need: verb phrases for [PATIENT_nameDef], every entry ends in "to [SURGERY_label]" -->
+        <!-- Soft closings (any category): a decision -->
+        <li>hosp_need->wants to [SURGERY_label]</li>
+        <li>hosp_need->decided to [SURGERY_label]</li>
+        <li>hosp_need->has made up [PATIENT_possessive] mind to [SURGERY_label]</li>
+        <li>hosp_need->came in to [SURGERY_label]</li>
+        <!-- Necessity closings: only when something happened to the part (Prosthetic, Organ, Cure). The advisor is a medic, rarely used. -->
+        <li>hosp_need(SURGERY_ending==True)->now needs a doctor to [SURGERY_label]</li>
+        <li>hosp_need(SURGERY_ending==True)->knows that the only option now is to [SURGERY_label]</li>
+        <li>hosp_need(SURGERY_ending==True)->decided [PATIENT_pronoun] had to [SURGERY_label]</li>
+        <li>hosp_need(SURGERY_ending==True)->has no other option than to [SURGERY_label]</li>
+        <li>hosp_need(SURGERY_ending==True,p=0.3)->was told by the [hosp_medic] that the only choice was to [SURGERY_label]</li>
+        <li>hosp_need(SURGERY_ending==True,p=0.3)->agreed with the [hosp_medic] that it was time to [SURGERY_label]</li>
+        <li>hosp_medic->doctor</li>
+        <li>hosp_medic->surgeon</li>
+        <li>hosp_medic->chemist</li>
+        <li>hosp_medic->healer</li>
+        <!-- Pronoun-safe variants (past tense only, so they also fit "they"), and whole closing sentences that use no name at all -->
+        <li>hosp_needp->decided to [SURGERY_label]</li>
+        <li>hosp_needp->made up [PATIENT_possessive] mind to [SURGERY_label]</li>
+        <li>hosp_needp->came in to [SURGERY_label]</li>
+        <li>hosp_needp(SURGERY_ending==True)->decided [PATIENT_pronoun] had to [SURGERY_label]</li>
+        <li>hosp_needp(SURGERY_ending==True)->had no other option than to [SURGERY_label]</li>
+        <li>hosp_needp(SURGERY_ending==True,p=0.3)->heard from the [hosp_medic] that the only choice was to [SURGERY_label]</li>
+        <li>hosp_needp(SURGERY_ending==True,p=0.3)->agreed with the [hosp_medic] that it was time to [SURGERY_label]</li>
+        <li>hosp_tail->[PATIENT_pronoun] [hosp_needp].</li>
+        <li>hosp_tail->[PATIENT_pronoun] [hosp_needp].</li>
+        <li>hosp_tail->[PATIENT_pronoun] [hosp_needp].</li>
+        <li>hosp_tail(SURGERY_ending==True)->Now the only option is to [SURGERY_label].</li>
+        <li>hosp_tail(SURGERY_ending==True)->So now the only choice is to [SURGERY_label].</li>
+        <li>hosp_tail(SURGERY_ending==True)->There is no other option now than to [SURGERY_label].</li>
+
+        <!-- What happened to the part (Prosthetic, Organ, Cure only) -->
+        <li>hosp_lostpart(SURGERY_hasPart==True)->[PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_lostpart(SURGERY_hasPart==False)->a body part</li>
+        <li>hosp_end(SURGERY_category==Prosthetic)->[PATIENT_pronoun] lost [hosp_lostpart]</li>
+        <li>hosp_end(SURGERY_category==Prosthetic)->[PATIENT_pronoun] could not save [hosp_lostpart]</li>
+        <li>hosp_end(SURGERY_category==Prosthetic)->[hosp_lostpart] was gone for good</li>
+        <li>hosp_end(SURGERY_category==Prosthetic)->[hosp_lostpart] did not make it</li>
+        <li>hosp_end(SURGERY_category==Organ)->[PATIENT_possessive] [SURGERY_part] couldn't take it</li>
+        <li>hosp_end(SURGERY_category==Organ)->it was too much for [PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_end(SURGERY_category==Organ)->[PATIENT_possessive] [SURGERY_part] said no</li>
+        <li>hosp_end(SURGERY_category==Organ)->something went wrong with [PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_end(SURGERY_category==Organ)->[PATIENT_pronoun] felt something strange in [PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_end(SURGERY_category==Cure)->[PATIENT_pronoun] found something strange in [PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_end(SURGERY_category==Cure)->[PATIENT_possessive] [SURGERY_part] started to act up</li>
+        <li>hosp_end(SURGERY_category==Cure)->[PATIENT_pronoun] noticed that something was off with [PATIENT_possessive] [SURGERY_part]</li>
+        <li>hosp_end(SURGERY_category==Cure)->[PATIENT_possessive] [SURGERY_part] would not stop aching</li>
+
+        <!-- Shared lines (any category, neutral) -->
+        <li>r_backstory(p=2)->After [activity], [PATIENT_nameDef] [hosp_need].</li>
+        <li>r_backstory->[PATIENT_nameDef] [hosp_need] and blames [activity] for the whole thing.</li>
+        <li>r_backstory->Since [activity], [PATIENT_nameDef] [hosp_need].</li>
+        <li>r_backstory->[PATIENT_nameDef] [hosp_need], and refuses to discuss [activity].</li>
+        <li>r_backstory->[PATIENT_nameDef] [hosp_need], and the [Animal] fully supports the idea, mostly because of [activity].</li>
+        <li>r_backstory(SURGERY_ending==False)->[PATIENT_nameDef] ignored every warning from the [PersonJob] and kept [activity]. [hosp_tail]</li>
+        <!-- Cause chains -->
+        <!-- Third parties, bets and blame -->
+        <li>r_backstory->[PATIENT_nameDef] [hosp_need] and blames [PATIENT_possessive] [PersonFamily], who suggested [activity].</li>
+        <li>r_backstory->While [activity], [PATIENT_nameDef] was watched by the [AdjectiveFriendly] [PersonJob], and ever since [PATIENT_pronoun] [hosp_needp].</li>
+        <li>r_backstory->After [activity], [PATIENT_nameDef] [hosp_need]. The [PersonJob] says it is a terrible idea, but the [Animal] is on [PATIENT_possessive] side.</li>
+
+        <!-- Common endings for Prosthetic / Organ / Cure, any part (hosp_end follows the category) -->
+        <li>r_backstory(SURGERY_ending==True,p=2)->After [activity], [PATIENT_nameDef] was in for a surprise, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_ending==True,p=2)->The [PersonJob] had warned [PATIENT_nameDef] about [activity] more than once, and then [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_ending==True,p=2)->[PATIENT_nameDef] swore that [activity] was harmless, but [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_ending==True,p=2)->While [activity], [PATIENT_nameDef] ignored every sign, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_ending==True,p=2)->[PATIENT_nameDef] was [activity] when [hosp_twist], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_ending==True,p=2)->The [Animal] was the only witness when [PATIENT_nameDef] kept [activity], and [hosp_end]. [hosp_tail]</li>
+
+        <!-- Prosthetic, no part theme: a part was lost -->
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=3)->[PATIENT_nameDef] lost [hosp_lostpart] while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=3)->While [activity], [PATIENT_nameDef] mislaid [hosp_lostpart]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=2)->[PATIENT_nameDef] parted with [hosp_lostpart] while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=2)->[PATIENT_nameDef] could not hold on to [hosp_lostpart] while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=2)->[PATIENT_nameDef] came off worst while [activity] and lost [hosp_lostpart]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other)->[PATIENT_nameDef] lost [hosp_lostpart] to the [Animal] while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Prosthetic,SURGERY_partGroup==Other)->[PATIENT_nameDef] lost [hosp_lostpart] while [activity] and tells everyone it was the [AdjectiveLarge] [AnimalBadass]. [hosp_tail]</li>
+
+        <!-- Organ, no part theme: the part failed, it was not lost -->
+        <li>r_backstory(SURGERY_category==Organ,SURGERY_partGroup==Other,p=3)->[PATIENT_nameDef] overdid it while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Organ,SURGERY_partGroup==Other,p=3)->While [activity], [PATIENT_nameDef] wore out something vital, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Organ,SURGERY_partGroup==Other,p=2)->[PATIENT_nameDef] insists that [PATIENT_possessive] [SURGERY_part] simply stopped working while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Organ,SURGERY_partGroup==Other)->The [PersonJob] told [PATIENT_nameDef] to take it easy, but [activity] won, and [hosp_end]. [hosp_tail]</li>
+
+        <!-- Implant: an upgrade nobody asked for -->
+        <li>r_backstory(SURGERY_category==Implant,p=3)->After [activity], [PATIENT_nameDef] was sure that a better model would solve everything. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Implant,p=3)->After a long evening of [activity], [PATIENT_nameDef] [hosp_need], hoping to impress [PATIENT_possessive] [PersonFamily].</li>
+        <li>r_backstory(SURGERY_category==Implant,p=2)->[PATIENT_nameDef] heard about it from the [PersonJob] while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Implant,p=2)->[PATIENT_nameDef] lost a bet about [TalkTopicLight] while [activity], and the loser has to [SURGERY_label].</li>
+        <li>r_backstory(SURGERY_category==Implant)->[PATIENT_nameDef] says it will make [activity] easier, so [PATIENT_pronoun] [hosp_needp].</li>
+        <li>r_backstory(SURGERY_category==Implant)->The [Mechanoid] looked so smug while [PATIENT_nameDef] was [activity]. [hosp_tail]</li>
+
+        <!-- Cure, no part theme: something grew, itched or glowed -->
+        <li>r_backstory(SURGERY_category==Cure,SURGERY_partGroup==Other,p=3)->[PATIENT_nameDef] noticed something off for weeks while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cure,SURGERY_partGroup==Other,p=2)->[PATIENT_nameDef] picked up a problem while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cure,SURGERY_partGroup==Other,p=2)->After [activity], [PATIENT_nameDef] found something that should not be there. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cure,SURGERY_partGroup==Other)->[PATIENT_nameDef] blames the [Animal] for what turned up while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cure,SURGERY_partGroup==Other)->The [PersonJob] took one look at what [PATIENT_nameDef] found while [activity]. [hosp_tail]</li>
+
+        <!-- Cosmetic (Plasteel Surgery Increase beauty): vanity -->
+        <li>r_backstory(SURGERY_category==Cosmetic,p=3)->[PATIENT_nameDef] felt rather plain while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cosmetic,p=3)->While [activity], [PATIENT_nameDef] overheard the [PersonJob] talk about looks. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cosmetic,p=2)->After [activity], [PATIENT_nameDef] [hosp_need], hoping to look better than the [AdjectiveBadass] [PersonBadass].</li>
+        <li>r_backstory(SURGERY_category==Cosmetic,p=2)->After [activity], [PATIENT_nameDef] [hosp_need], hoping to impress [PATIENT_possessive] [PersonAlly].</li>
+        <li>r_backstory(SURGERY_category==Cosmetic,p=2)->After [activity], [PATIENT_nameDef] [hosp_need] out of [hosp_curious] curiosity.</li>
+        <li>r_backstory(SURGERY_category==Cosmetic)->[PATIENT_nameDef] was told that [activity] had done nothing for [PATIENT_possessive] looks. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Cosmetic)->[PATIENT_nameDef] has a big event coming up. After [activity], [PATIENT_pronoun] [hosp_needp].</li>
+
+        <!-- Generic: unknown or modded surgeries, Decrease beauty, body types, sex change -->
+        <li>r_backstory(SURGERY_category==Generic,p=1)->[PATIENT_nameDef] is not sure why, but after [activity] it seemed the right thing to do. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Generic,p=2)->The [PersonJob] suggested it, and after [activity] [PATIENT_nameDef] agreed. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Generic,p=2)->[PATIENT_nameDef] got an idea while [activity]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_category==Generic)->[PATIENT_nameDef] [hosp_need] anyway and says it has nothing to do with [activity].</li>
+
+        <!-- Part themes (Prosthetic, Organ, Cure with a known part). The dedicated sentences outweigh the common endings above. -->
+        <!-- Liver: drinking, drugs, poisonous mushrooms, strange food, extreme diets -->
+        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->[PATIENT_possessive] [PersonFamily] got [PATIENT_nameDef] into [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->The [AdjectiveBadass] [PersonBadass] dared [PATIENT_nameDef] to keep [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->[PATIENT_possessive] [PersonFamily] swore the recipe was safe, but after [activity], [PATIENT_nameDef] found out otherwise, and [hosp_end]. [hosp_tail]</li>
+        <!-- Kidney: drinking, salty food, skipping water, diets -->
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->[PATIENT_nameDef] never trusted the [PersonJob] about water, and after [activity], [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->[PATIENT_possessive] [PersonFamily] said a little salt never hurt anyone. After [activity], [PATIENT_nameDef] knew better, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->For [PATIENT_nameDef] it was all about [activity], and [hosp_end]. [hosp_tail]</li>
+        <!-- Heart: exertion, fright, love, stress -->
+        <li>r_backstory(SURGERY_partGroup==Heart,p=20)->While [activity], [PATIENT_nameDef] felt a pulse race out of control, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Heart,p=20)->The [PersonJob] told [PATIENT_nameDef] to stay calm, but [activity] made that impossible, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Heart,p=8)->[PATIENT_nameDef] was in no state for [activity], and [hosp_end]. [hosp_tail]</li>
+        <!-- Lung: smoke, dust, running, singing, breath contests -->
+        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->Everyone told [PATIENT_nameDef] to take a break from [activity], but [PATIENT_pronoun] kept going, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->[PATIENT_nameDef] felt [PATIENT_possessive] chest tighten while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->The [PersonJob] told [PATIENT_nameDef] that [activity] would take [PATIENT_possessive] breath away, and [hosp_end]. [hosp_tail]</li>
+        <!-- Stomach: eating contests, strange food -->
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->[PATIENT_nameDef] bet a week of rations on [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->Nobody could stop [PATIENT_nameDef] from [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->The [Animal] refused to touch it, but [PATIENT_nameDef] kept [activity], and [hosp_end]. [hosp_tail]</li>
+        <!-- Limb: fights, accidents -->
+        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->While [activity], [PATIENT_nameDef] looked away for a moment, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->The [Enemy] watched [PATIENT_nameDef] [activity] and laughed, until [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->Everyone told [PATIENT_nameDef] to stop [activity], and [hosp_end]. [hosp_tail]</li>
+        <!-- Head: fights, explosions, accidents -->
+        <li>r_backstory(SURGERY_partGroup==Head,p=20)->[PATIENT_nameDef] never saw it coming while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Head,p=20)->[PATIENT_possessive] [PersonFamily] shouted a warning, but [PATIENT_nameDef] was busy [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Head,p=20)->Something went bang while [PATIENT_nameDef] was [activity], and [hosp_end]. [hosp_tail]</li>
+
+        <!-- Faction and title lines (only for matching patients) -->
+        <li>r_backstory(PATIENT_faction==TribeCivil,p=2)->[hosp_story_tribe]</li>
+        <li>r_backstory(PATIENT_faction==TribeRough,p=2)->[hosp_story_tribe]</li>
+        <li>r_backstory(PATIENT_faction==TribeSavage,p=2)->[hosp_story_tribe]</li>
+        <li>r_backstory(PATIENT_faction==OutlanderCivil,p=2)->[hosp_story_outlander]</li>
+        <li>r_backstory(PATIENT_faction==OutlanderRough,p=2)->[hosp_story_outlander]</li>
+        <li>r_backstory(PATIENT_faction==Pirate,p=2)->[hosp_story_pirate]</li>
+        <li>r_backstory(PATIENT_royalInCurrentFaction==True,p=4)->After [activity], [PATIENT_nameDef], [PATIENT_royalTitleInCurrentFactionIndef] of [PATIENT_factionName], [hosp_need]. No court etiquette covers this.</li>
+        <li>r_backstory(PATIENT_factionLeader==True,p=3)->After [activity], [PATIENT_nameDef], leader of [PATIENT_factionName], [hosp_need]. The paperwork is left to [PATIENT_possessive] [PersonFamily].</li>
+
+        <li>hosp_story_tribe->After [activity], [PATIENT_nameDef] of [PATIENT_factionName] [hosp_need], and the elders are still debating whether it was a sign.</li>
+        <li>hosp_story_tribe->After [activity], [PATIENT_nameDef] of [PATIENT_factionName] [hosp_need] and now owes the tribe a good story.</li>
+        <li>hosp_story_outlander->After [activity], [PATIENT_nameDef] of [PATIENT_factionName] [hosp_need], and has been filling in forms about it ever since.</li>
+        <li>hosp_story_outlander->After [activity], [PATIENT_nameDef] of [PATIENT_factionName] [hosp_need] during a lunch break.</li>
+        <li>hosp_story_pirate->After [activity], [PATIENT_nameDef], a proud member of [PATIENT_factionName], [hosp_need] and blames a bad map.</li>
+        <li>hosp_story_pirate->After a day off spent [activity], [PATIENT_nameDef] of [PATIENT_factionName] [hosp_need].</li>
+
+        <li>hosp_twist->the [AdjectiveLarge] [Animal] showed up</li>
+        <li>hosp_twist->a [AnimalGroup] of animals walked past</li>
+        <li>hosp_twist->[PATIENT_possessive] [PersonFamily] arrived with the [Weapon]</li>
+        <li>hosp_twist->the [PersonBadass] made a remark about [ConceptBadass]</li>
+        <li>hosp_twist->the [Mechanoid] woke up</li>
+        <li>hosp_twist->the [Enemy] asked a very awkward question about [TalkTopicLight]</li>
+        <li>hosp_twist->the [AdjectiveAngsty] [PersonJob] began a lecture about [ConceptAngsty]</li>
+        <li>hosp_twist->a stranger from [hosp_town] laughed out loud</li>
+        <li>hosp_twist->the [Animal] got loose</li>
+        <li>hosp_twist->someone left the [hosp_misplaced] in the wrong place</li>
+        <li>hosp_twist->the [hosp_slope] turned out to be steeper than it looked</li>
+        <li>hosp_twist->the [PersonJob] shouted something about [ConceptBadass]</li>
+
+        <!-- Leave lines -->
+        <li>r_leave->[PATIENT_nameDef] went home, swearing never to do things like [activity] again.</li>
+        <li>r_leave->[PATIENT_nameDef] went home, still telling everyone that the operation was nothing compared to [activity].</li>
+        <li>r_leave->[PATIENT_nameDef] went home, thanking the doctors and already planning to give up [activity].</li>
+        <li>r_leave->[PATIENT_nameDef] went home, thinking twice before ever going back to [activity].</li>
+        <li>r_leave->[PATIENT_nameDef] went home with a new respect for the dangers of [activity].</li>
+        <li>r_leave->[PATIENT_nameDef] went home, already telling the [PersonJob] an embellished tale of [activity].</li>
+        <li>r_leave->[PATIENT_nameDef] went home, still insisting that [activity] had nothing to do with it.</li>
+        <li>r_leave->[PATIENT_nameDef] went home and told the [Animal] all about [activity].</li>
+        <li>r_leave(SURGERY_category==Prosthetic,SURGERY_natural==False,p=3)->[hosp_leave_newpart]</li>
+        <li>r_leave(SURGERY_category==Implant,SURGERY_natural==False,p=3)->[hosp_leave_newpart]</li>
+        <li>r_leave(SURGERY_category==Organ,SURGERY_natural==False,p=3)->[hosp_leave_newpart]</li>
+        <li>r_leave(SURGERY_natural==True,p=3)->[hosp_leave_natural]</li>
+        <li>r_leave(SURGERY_category==Cure,p=3)->[hosp_leave_plain]</li>
+        <li>r_leave(SURGERY_category==Cosmetic,p=3)->[hosp_leave_plain]</li>
+        <li>r_leave(SURGERY_category==Generic,p=3)->[hosp_leave_plain]</li>
+        <li>r_leave(PATIENT_faction==TribeCivil,p=2)->[hosp_leave_tribe]</li>
+        <li>r_leave(PATIENT_faction==TribeRough,p=2)->[hosp_leave_tribe]</li>
+        <li>r_leave(PATIENT_faction==TribeSavage,p=2)->[hosp_leave_tribe]</li>
+        <li>r_leave(PATIENT_faction==OutlanderCivil,p=2)->[hosp_leave_outlander]</li>
+        <li>r_leave(PATIENT_faction==OutlanderRough,p=2)->[hosp_leave_outlander]</li>
+        <li>r_leave(PATIENT_faction==Pirate,p=2)->[PATIENT_nameDef] went back to [PATIENT_factionName], still blaming a bad map for [activity].</li>
+        <li>r_leave(PATIENT_royalInCurrentFaction==True,p=4)->[PATIENT_nameDef] went home and told the court that [activity] had been an official duty.</li>
+        <li>hosp_leave_newpart->[PATIENT_nameDef] went home, proudly showing off the new part to the [Animal] and saying that [activity] was totally worth it.</li>
+        <li>hosp_leave_newpart(SURGERY_partGroup==Limb)->[PATIENT_nameDef] went home, already testing the new part on the [Weapon] and bragging about [activity].</li>
+        <li>hosp_leave_newpart->[PATIENT_nameDef] went home, showing the new part to the [AdjectiveFriendly] [PersonJob] and bragging about [activity].</li>
+        <li>hosp_leave_natural->[PATIENT_nameDef] went home, promising to take better care of [PATIENT_possessive] [SURGERY_part] and to give up [activity].</li>
+        <li>hosp_leave_natural->[PATIENT_nameDef] went home, thanking the donor and swearing to stay away from [activity].</li>
+        <li>hosp_leave_natural->[PATIENT_nameDef] went home, telling the [PersonJob] that [PATIENT_possessive] [SURGERY_part] would never see [activity] again.</li>
+        <li>hosp_leave_plain->[PATIENT_nameDef] went home feeling like a new person, and ready to talk about [activity] for hours.</li>
+        <li>hosp_leave_plain->[PATIENT_nameDef] went home, promising the [PersonJob] to cut back on [activity] for a while.</li>
+        <li>hosp_leave_tribe->[PATIENT_nameDef] went home to [PATIENT_factionName], where the elders will hear a heavily edited version of [activity].</li>
+        <li>hosp_leave_outlander->[PATIENT_nameDef] went home to [PATIENT_factionName] with a stack of receipts and a long story about [activity].</li>
+
+        <!-- Activities. Category pools of Prosthetic / Organ / Cure apply only without a part theme. -->
+        <li>activity(SURGERY_category==Prosthetic,SURGERY_partGroup==Other,p=3)->[act_loss]</li>
+        <li>activity(SURGERY_category==Organ,SURGERY_partGroup==Other,p=3)->[act_organ]</li>
+        <li>activity(SURGERY_category==Cure,SURGERY_partGroup==Other,p=3)->[act_cure]</li>
+        <li>activity(SURGERY_category==Implant,p=3)->[act_implant]</li>
+        <li>activity(SURGERY_category==Cosmetic,p=3)->[act_cosmetic]</li>
+        <li>activity(SURGERY_partGroup==Liver,p=4)->[act_liver]</li>
+        <li>activity(SURGERY_partGroup==Kidney,p=4)->[act_kidney]</li>
+        <li>activity(SURGERY_partGroup==Heart,p=4)->[act_heart]</li>
+        <li>activity(SURGERY_partGroup==Lung,p=4)->[act_lung]</li>
+        <li>activity(SURGERY_partGroup==Stomach,p=4)->[act_stomach]</li>
+        <li>activity(SURGERY_partGroup==Limb,p=4)->[act_limb]</li>
+        <li>activity(SURGERY_partGroup==Head,p=4)->[act_head]</li>
+        <li>activity(SURGERY_partGroup==Other)->[act_any]</li>
+
+        <li>act_loss->arm wrestling the [AdjectiveLarge] [Animal]</li>
+        <li>act_loss->teaching the [Animal] to fetch the [Weapon]</li>
+        <li>act_loss->shaking hands with the [Mechanoid]</li>
+        <li>act_loss->feeding the [AnimalBadass] by hand</li>
+        <li>act_loss->racing the [Animal] downhill</li>
+        <li>act_loss->hiding from the [Enemy] in the [hosp_hideout]</li>
+        <li>act_loss->poking the [hosp_pokeable] with a stick</li>
+        <li>act_loss->arguing with the [PersonBadass] about [ConceptBadass]</li>
+        <li>act_loss->trimming the hedge with the [Weapon]</li>
+        <li>act_loss->testing the [Color] sawblade without gloves</li>
+        <li>act_loss->juggling the [Weapon] for the [Community]</li>
+        <li>act_loss->playing [Game] with the [AdjectiveBadass] [PersonBadass] for high stakes</li>
+
+        <li>act_organ->sprinting up the [hosp_slope] after the [Animal]</li>
+        <li>act_organ->holding a breath contest with the [PersonJob]</li>
+        <li>act_organ->eating the [Color] [Vegetable] stew on a dare</li>
+        <li>act_organ->lifting the [hosp_heavy] to impress the [PersonAlly]</li>
+        <li>act_organ->singing at the top of [PATIENT_possessive] lungs for the [Community]</li>
+        <li>act_organ->chasing the [Animal] around the camp</li>
+        <li>act_organ->competing in a [Game] tournament without a single break</li>
+        <li>act_organ->carrying the [Mechanoid] home on [PATIENT_possessive] back</li>
+        <li>act_organ->arguing with the [PersonJob] about [TalkTopicHeavy] for three days</li>
+        <li>act_organ->hauling the [Vegetable] sacks for the [AdjectiveFriendly] [PersonJob]</li>
+
+        <li>act_implant->reading about [ConceptPositive] in a catalog from [hosp_bizname] [hosp_business]</li>
+        <li>act_implant->watching the [PersonBadass] show off</li>
+        <li>act_implant->talking to the [Mechanoid] about [TalkTopicLight]</li>
+        <li>act_implant->losing at [Game] to the [PersonJob]</li>
+        <li>act_implant->trying on the [Apparel] in front of the [Animal]</li>
+        <li>act_implant->envying the [AdjectiveBadass] [PersonBadass]</li>
+        <li>act_implant->eavesdropping on a conversation about [TalkTopicLight]</li>
+        <li>act_implant->tinkering with a broken [Mechanoid]</li>
+        <li>act_implant->daydreaming about [ConceptPositive] at the [Community] market</li>
+        <li>act_implant->comparing notes with the [PersonAlly] about [TalkTopicLight]</li>
+
+        <li>act_cure->scratching an itch on purpose</li>
+        <li>act_cure->poking a suspicious bump with a stick</li>
+        <li>act_cure->napping next to the [hosp_napspot]</li>
+        <li>act_cure->wrestling the [Animal] in the mud</li>
+        <li>act_cure->chewing the [Color] herb the [PersonJob] warned about</li>
+        <li>act_cure->staring at the [Color] glow behind the [hosp_slope]</li>
+        <li>act_cure->sleeping next to the old barrels</li>
+        <li>act_cure->telling the [PersonJob] that it was nothing</li>
+        <li>act_cure->tasting the [Color] mushroom on a dare</li>
+        <li>act_cure->ignoring the advice of the [PersonJob] about [TalkTopicLight]</li>
+
+        <li>act_cosmetic->admiring [PATIENT_possessive] reflection in a puddle</li>
+        <li>act_cosmetic->posing for a portrait next to the [Animal]</li>
+        <li>act_cosmetic->comparing looks with the [PersonAlly]</li>
+        <li>act_cosmetic->practicing a [AdjectiveFriendly] smile in front of the mirror</li>
+        <li>act_cosmetic->getting a dramatic haircut from the [PersonJob]</li>
+        <li>act_cosmetic->modelling the [Color] [Apparel] for the [Community]</li>
+        <li>act_cosmetic->reading poetry about [ConceptPositive] by the lake</li>
+        <li>act_cosmetic->walking past the [Community] statue for the tenth time</li>
+        <li>act_cosmetic->being compared to the [Animal]</li>
+        <li>act_cosmetic->listening to the [PersonJob] praise the [AdjectiveBadass] [PersonBadass]</li>
+
+        <li>act_liver->drinking moonshine made from the [AdjectiveBadass] [Vegetable]</li>
+        <li>act_liver->drinking with the [AdjectiveBadass] [PersonBadass] until dawn</li>
+        <li>act_liver->sampling every bottle in the cellar</li>
+        <li>act_liver->tasting the [Color] pills from the [Community] market</li>
+        <li>act_liver->eating poisonous mushrooms from the [hosp_woods]</li>
+        <li>act_liver->eating a strange [Color] stew from [hosp_town]</li>
+        <li>act_liver->living on nothing but the [Vegetable] harvest for a month</li>
+        <li>act_liver->fasting on the [Color] tea and moonshine</li>
+        <li>act_liver->drinking the [Color] tonic of a traveling salesman</li>
+        <li>act_liver->mixing every herb in the [Community] garden into one soup</li>
+        <li>act_liver->toasting every birthday in the [Community]</li>
+        <li>act_liver->drinking the [Color] wine straight from the barrel</li>
+        <li>act_liver->trying the [Color] powder of a stranger</li>
+        <li>act_liver->gulping down the [Color] tonic of the village healer</li>
+        <li>act_liver->eating mushrooms nobody could name</li>
+
+        <li>act_kidney->drinking the [Color] homebrew for three days straight</li>
+        <li>act_kidney->eating nothing but the salted [Vegetable]</li>
+        <li>act_kidney->skipping water on a long march through the [hosp_dryland]</li>
+        <li>act_kidney->refusing to drink anything but wine</li>
+        <li>act_kidney->living on a diet of salty jerky</li>
+        <li>act_kidney->competing with the [PersonBadass] in a drinking contest</li>
+        <li>act_kidney->sprinkling salt on everything at the [Community] feast</li>
+        <li>act_kidney->crossing the [hosp_dryland] without a single canteen</li>
+        <li>act_kidney->trying a new diet of the [Color] broth</li>
+        <li>act_kidney->drinking only coffee for a week</li>
+        <li>act_kidney->eating the salted fish of the [Community] for a week</li>
+        <li>act_kidney->sweating in the sun without a drop of water</li>
+        <li>act_kidney->following a strict diet of dry bread</li>
+        <li>act_kidney->drinking nothing but the [Color] tea for days</li>
+
+        <li>act_heart->sprinting up the [hosp_slope] after the [Animal]</li>
+        <li>act_heart->carrying the [hosp_heavy] up the hill for the [PersonAlly]</li>
+        <li>act_heart->running from the [AdjectiveLarge] [Animal]</li>
+        <li>act_heart->getting startled by the [Mechanoid] in the dark</li>
+        <li>act_heart->falling in love with the [PersonBadass] from [hosp_town]</li>
+        <li>act_heart->losing at [Game] with the whole [Community] watching</li>
+        <li>act_heart->arguing with the [PersonJob] about [TalkTopicHeavy] for three days</li>
+        <li>act_heart->worrying about [ConceptAngsty] all week</li>
+        <li>act_heart->waiting for news from [hosp_town]</li>
+        <li>act_heart->dancing with the [PersonAlly] until midnight</li>
+        <li>act_heart->being chased by the [Mechanoid]</li>
+        <li>act_heart->lifting weights until sunset</li>
+        <li>act_heart->proposing to the [PersonAlly]</li>
+        <li>act_heart->hearing bad news from [hosp_town]</li>
+
+        <li>act_lung->breathing the smoke of a burning [hosp_burnable]</li>
+        <li>act_lung->sweeping the dusty [Community] hall for a week</li>
+        <li>act_lung->chasing the [Animal] through the dust</li>
+        <li>act_lung->singing for hours at the [Community] festival</li>
+        <li>act_lung->holding a breath contest with the [PersonJob]</li>
+        <li>act_lung->smoking a pipe of the [Color] leaves</li>
+        <li>act_lung->tending a smoky fire for days</li>
+        <li>act_lung->running a race with the [PersonBadass] in the cold</li>
+        <li>act_lung->shouting at the [Animal] across the valley</li>
+        <li>act_lung->sleeping in a damp cave</li>
+        <li>act_lung->shouting at the crowd for hours</li>
+        <li>act_lung->working in the dusty mill</li>
+        <li>act_lung->swimming in the cold river</li>
+        <li>act_lung->sleeping in a smoky tent</li>
+
+        <li>act_stomach->competing in an eating contest against the [AdjectiveBadass] [PersonBadass]</li>
+        <li>act_stomach->eating the [Color] [Vegetable] stew on a dare</li>
+        <li>act_stomach->tasting every dish at the [Community] feast</li>
+        <li>act_stomach->trying a strange dish from [hosp_town]</li>
+        <li>act_stomach->eating a questionable meal from [hosp_bizname] [hosp_business]</li>
+        <li>act_stomach->finishing the [Color] [Vegetable] pie alone</li>
+        <li>act_stomach->swallowing the last bite of the [Animal] roast</li>
+        <li>act_stomach->eating leftovers from last week's feast</li>
+        <li>act_stomach->tasting a mystery stew without asking what was in it</li>
+        <li>act_stomach->eating the whole [Vegetable] harvest in one night</li>
+        <li>act_stomach->drinking a whole barrel of sour milk</li>
+        <li>act_stomach->sampling the cooking of the [AdjectiveBadass] [PersonBadass]</li>
+        <li>act_stomach->eating spoiled leftovers on a dare</li>
+        <li>act_stomach->eating the [Vegetable] stew nobody dared to touch</li>
+
+        <li>act_limb->arm wrestling the [AdjectiveLarge] [Animal]</li>
+        <li>act_limb->brawling with the [PersonBadass] over [TalkTopicHeavy]</li>
+        <li>act_limb->falling off the [hosp_climbable]</li>
+        <li>act_limb->trimming the hedge with the [Weapon]</li>
+        <li>act_limb->racing the [Animal] downhill</li>
+        <li>act_limb->testing the [Color] sawblade without gloves</li>
+        <li>act_limb->dodging the [Weapon] of the [Enemy]</li>
+        <li>act_limb->shaking hands with the [Mechanoid]</li>
+        <li>act_limb->climbing the [hosp_climbable] without a rope</li>
+        <li>act_limb->feeding the [AnimalBadass] by hand</li>
+        <li>act_limb->wrestling the [Animal] in the mud</li>
+        <li>act_limb->stacking firewood in a hurry</li>
+        <li>act_limb->swinging the [Weapon] at a training dummy</li>
+        <li>act_limb->repairing the roof in a storm</li>
+
+        <li>act_head->walking into a low beam while arguing about [TalkTopicLight]</li>
+        <li>act_head->standing too close to the [Color] firecracker</li>
+        <li>act_head->headbutting the [PersonBadass] over [TalkTopicHeavy]</li>
+        <li>act_head->poking the [Color] barrel with a lit torch</li>
+        <li>act_head->brawling with the [PersonBadass] outside the [Community] hall</li>
+        <li>act_head->testing a homemade [Weapon] indoors</li>
+        <li>act_head->wrestling the [Animal] for the last [Vegetable]</li>
+        <li>act_head->falling out of a tree while chasing the [Animal]</li>
+        <li>act_head->dodging the [Weapon] of the [Enemy]</li>
+        <li>act_head->stacking crates up to the ceiling</li>
+        <li>act_head->running through the dark market</li>
+        <li>act_head->dodging a thrown [Weapon]</li>
+        <li>act_head->ringing the bell tower</li>
+        <li>act_head->repairing the roof in a storm</li>
+
+        <!-- Own word lists (fitting nouns instead of the vanilla NaturalObject / TerrainFeature lists) -->
+        <li>hosp_climbable->tree</li>
+        <li>hosp_climbable->cliff</li>
+        <li>hosp_climbable->wall</li>
+        <li>hosp_climbable->ruin</li>
+        <li>hosp_pokeable->beehive</li>
+        <li>hosp_pokeable->wasp nest</li>
+        <li>hosp_pokeable->old barrel</li>
+        <li>hosp_pokeable->sleeping bear</li>
+        <li>hosp_napspot->oak tree</li>
+        <li>hosp_napspot->old wagon</li>
+        <li>hosp_napspot->haystack</li>
+        <li>hosp_napspot->campfire</li>
+        <li>hosp_heavy->boulder</li>
+        <li>hosp_heavy->anvil</li>
+        <li>hosp_heavy->log</li>
+        <li>hosp_heavy->grain sack</li>
+        <li>hosp_misplaced->rake</li>
+        <li>hosp_misplaced->bucket</li>
+        <li>hosp_misplaced->ladder</li>
+        <li>hosp_misplaced->wheelbarrow</li>
+        <li>hosp_slope->hill</li>
+        <li>hosp_slope->ridge</li>
+        <li>hosp_slope->cliff</li>
+        <li>hosp_slope->ravine</li>
+        <li>hosp_hideout->cave</li>
+        <li>hosp_hideout->ruin</li>
+        <li>hosp_hideout->barn</li>
+        <li>hosp_hideout->old well</li>
+        <li>hosp_woods->forest</li>
+        <li>hosp_woods->swamp</li>
+        <li>hosp_woods->river bank</li>
+        <li>hosp_dryland->desert</li>
+        <li>hosp_dryland->salt flats</li>
+        <li>hosp_dryland->dry canyon</li>
+        <li>hosp_burnable->haystack</li>
+        <li>hosp_burnable->old barn</li>
+        <li>hosp_burnable->pile of logs</li>
+
+        <li>hosp_curious->idle</li>
+        <li>hosp_curious->pure</li>
+        <li>hosp_curious->sudden</li>
+        <li>hosp_curious->simple</li>
+        <li>act_any->eating a questionable meal</li>
+        <li>act_any->petting the [Animal]</li>
+        <li>act_any->kissing the [Animal] on the nose</li>
+        <li>act_any->shaking hands with the whole [Community]</li>
+        <li>act_any->taking a nap in the hay</li>
+        <li>act_any->chatting about [TalkTopicLight]</li>
+        <li>act_any->writing poetry about [ConceptPositive] in a damp room</li>
+        <li>act_any->wearing the [Apparel] of a stranger</li>
+        <li>act_any->hugging [PATIENT_possessive] [PersonFamily] from [hosp_town]</li>
+        <li>act_any->delivering a package from [hosp_bizname] [hosp_business] to [hosp_town]</li>
+        <li>act_any->telling the legend of the [AdjectiveLarge] [Animal] to the [PersonJob]</li>
+        <li>act_any->arguing with the [PersonJob] about [TalkTopicHeavy]</li>
+        <li>act_any->hiding from the [Mechanoid] in the [hosp_hideout]</li>
+        <li>act_any->joining the [AdjectiveBadass] [Animal] [hosp_group]</li>
+      </rulesStrings>
+      <rulesFiles>
+        <li>hosp_business->Words/Nouns/BusinessTypes</li>
+        <li>hosp_bizname->Names/Business</li>
+        <li>hosp_town->Names/OutlanderTown</li>
+
+        <li>hosp_group->Words/Nouns/GroupNames</li>
+      </rulesFiles>
+    </rulePack>
+  </RulePackDef>
+</Defs>

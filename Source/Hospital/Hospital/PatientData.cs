@@ -45,12 +45,17 @@ public class PatientData : IExposable
     // Tick the hospital last finished administering each drug (saved); drives the drug policy frequency.
     public Dictionary<ThingDef, int> LastDrugTick = new Dictionary<ThingDef, int>();
 
-    // Generated backstory (see Utilities/BackstoryUtility.cs). Seed 0 = none (old saves, surgery patients).
+    // Generated backstory (see Utilities/BackstoryUtility.cs). Seed 0 = none (old saves, mass casualty patients).
     public int BackstorySeed;
-    // Category name: a WoundCategory, or a DiseaseCategory when BackstoryDisease is set (field name kept for old saves).
+    // Category name: a WoundCategory, a DiseaseCategory when BackstoryDisease is set or a SurgeryCategory when BackstorySurgery is set (field name kept for old saves).
     public string BackstoryWound;
     // Defname of the disease hediff of a disease patient's backstory; null = wound backstory (saved).
     public string BackstoryDisease;
+    // Defname of the surgery recipe of a surgery patient's backstory; null = none (saved).
+    public string BackstorySurgery;
+    // Lower-case label of the operated body part ("left kidney") and its SurgeryPartGroup name; null = unknown (saved).
+    public string BackstoryPart;
+    public string BackstoryPartGroup;
     // Not saved: resolved text for BackstoryCacheSeed.
     public string BackstoryCache;
     public string LeaveCache;
@@ -78,6 +83,9 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref BackstorySeed, "BackstorySeed");
         Scribe_Values.Look(ref BackstoryWound, "BackstoryWound");
         Scribe_Values.Look(ref BackstoryDisease, "BackstoryDisease");
+        Scribe_Values.Look(ref BackstorySurgery, "BackstorySurgery");
+        Scribe_Values.Look(ref BackstoryPart, "BackstoryPart");
+        Scribe_Values.Look(ref BackstoryPartGroup, "BackstoryPartGroup");
         Scribe_Values.Look(ref TrackedHediffSeverity, "TrackedHediffSeverity", -1f);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
         Scribe_Collections.Look(ref LastDrugTick, "LastDrugTick", LookMode.Def, LookMode.Value);

@@ -67,14 +67,16 @@ variants" (default on) hides them from the build menu. The default 1x1 spot is a
 already placed keep working when the setting is off.
 
 ### Patient backstories (optional)
-Wounded and sick patients arrive with a short generated story of how they got hurt or ill, e.g.
+Wounded, sick and surgery patients arrive with a short generated story of how they got hurt or ill, or why they need the operation, e.g.
 "Name was settling an argument about practicing dice with pistols when the thicket turned out to be
 steeper than it looked, and the result was nasty injuries." or "Name caught gut worms while sharing
 a spoon with the owl on a bet with the archaeologist."
-The story matches the kind of wound or disease (modded diseases are named too) and can mention the
+Surgery patients get a story that fits the operated body part, e.g. a liver transplant after
+a night of moonshine, or a bionic arm after arm wrestling a muffalo.
+The story matches the kind of wound, disease or operation (modded diseases are named too) and can mention the
 patient's faction or title. It appears in the arrival letter and as a tooltip in the Hospital tab
-and the patient's Bio tab. When a wounded or sick patient leaves, the message adds a line that refers back
-to the story. Surgery and mass casualty patients get none. The mod setting "Show patient backstories"
+and the patient's Bio tab. When a patient with a story leaves, the message adds a line that refers back
+to the story. Mass casualty patients get none. The mod setting "Show patient backstories"
 (default on) hides them.
 
 ### Billing rulesets
