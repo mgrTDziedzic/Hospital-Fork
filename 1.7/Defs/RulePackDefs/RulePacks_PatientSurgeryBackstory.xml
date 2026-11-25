@@ -163,33 +163,33 @@
 
         <!-- Part themes (Prosthetic, Organ, Cure with a known part). The dedicated sentences outweigh the common endings above. -->
         <!-- Liver: drinking, drugs, poisonous mushrooms, strange food, extreme diets -->
-        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->[PATIENT_possessive] [PersonFamily] got [PATIENT_nameDef] into [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->The [AdjectiveBadass] [PersonBadass] dared [PATIENT_nameDef] to keep [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Liver,p=20)->[PATIENT_possessive] [PersonFamily] swore the recipe was safe, but after [activity], [PATIENT_nameDef] found out otherwise, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Liver,p=10)->[PATIENT_possessive] [PersonFamily] got [PATIENT_nameDef] into [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Liver,p=10)->The [AdjectiveBadass] [PersonBadass] dared [PATIENT_nameDef] to keep [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Liver,p=10)->[PATIENT_possessive] [PersonFamily] swore the recipe was safe, but after [activity], [PATIENT_nameDef] found out otherwise, and [hosp_end]. [hosp_tail]</li>
         <!-- Kidney: drinking, salty food, skipping water, diets -->
-        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->[PATIENT_nameDef] never trusted the [PersonJob] about water, and after [activity], [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->[PATIENT_possessive] [PersonFamily] said a little salt never hurt anyone. After [activity], [PATIENT_nameDef] knew better, and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Kidney,p=20)->For [PATIENT_nameDef] it was all about [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=10)->[PATIENT_nameDef] never trusted the [PersonJob] about water, and after [activity], [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=10)->[PATIENT_possessive] [PersonFamily] said a little salt never hurt anyone. After [activity], [PATIENT_nameDef] knew better, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Kidney,p=10)->For [PATIENT_nameDef] it was all about [activity], and [hosp_end]. [hosp_tail]</li>
         <!-- Heart: exertion, fright, love, stress -->
-        <li>r_backstory(SURGERY_partGroup==Heart,p=20)->While [activity], [PATIENT_nameDef] felt a pulse race out of control, and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Heart,p=20)->The [PersonJob] told [PATIENT_nameDef] to stay calm, but [activity] made that impossible, and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Heart,p=8)->[PATIENT_nameDef] was in no state for [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Heart,p=10)->While [activity], [PATIENT_nameDef] felt a pulse race out of control, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Heart,p=10)->The [PersonJob] told [PATIENT_nameDef] to stay calm, but [activity] made that impossible, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Heart,p=4)->[PATIENT_nameDef] was in no state for [activity], and [hosp_end]. [hosp_tail]</li>
         <!-- Lung: smoke, dust, running, singing, breath contests -->
-        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->Everyone told [PATIENT_nameDef] to take a break from [activity], but [PATIENT_pronoun] kept going, and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->[PATIENT_nameDef] felt [PATIENT_possessive] chest tighten while [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Lung,p=20)->The [PersonJob] told [PATIENT_nameDef] that [activity] would take [PATIENT_possessive] breath away, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Lung,p=10)->Everyone told [PATIENT_nameDef] to take a break from [activity], but [PATIENT_pronoun] kept going, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Lung,p=10)->[PATIENT_nameDef] felt [PATIENT_possessive] chest tighten while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Lung,p=10)->The [PersonJob] told [PATIENT_nameDef] that [activity] would take [PATIENT_possessive] breath away, and [hosp_end]. [hosp_tail]</li>
         <!-- Stomach: eating contests, strange food -->
-        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->[PATIENT_nameDef] bet a week of rations on [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->Nobody could stop [PATIENT_nameDef] from [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Stomach,p=20)->The [Animal] refused to touch it, but [PATIENT_nameDef] kept [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=10)->[PATIENT_nameDef] bet a week of rations on [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=10)->Nobody could stop [PATIENT_nameDef] from [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Stomach,p=10)->The [Animal] refused to touch it, but [PATIENT_nameDef] kept [activity], and [hosp_end]. [hosp_tail]</li>
         <!-- Limb: fights, accidents -->
-        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->While [activity], [PATIENT_nameDef] looked away for a moment, and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->The [Enemy] watched [PATIENT_nameDef] [activity] and laughed, until [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Limb,p=20)->Everyone told [PATIENT_nameDef] to stop [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Limb,p=10)->While [activity], [PATIENT_nameDef] looked away for a moment, and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Limb,p=10)->The [Enemy] watched [PATIENT_nameDef] [activity] and laughed, until [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Limb,p=10)->Everyone told [PATIENT_nameDef] to stop [activity], and [hosp_end]. [hosp_tail]</li>
         <!-- Head: fights, explosions, accidents -->
-        <li>r_backstory(SURGERY_partGroup==Head,p=20)->[PATIENT_nameDef] never saw it coming while [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Head,p=20)->[PATIENT_possessive] [PersonFamily] shouted a warning, but [PATIENT_nameDef] was busy [activity], and [hosp_end]. [hosp_tail]</li>
-        <li>r_backstory(SURGERY_partGroup==Head,p=20)->Something went bang while [PATIENT_nameDef] was [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Head,p=10)->[PATIENT_nameDef] never saw it coming while [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Head,p=10)->[PATIENT_possessive] [PersonFamily] shouted a warning, but [PATIENT_nameDef] was busy [activity], and [hosp_end]. [hosp_tail]</li>
+        <li>r_backstory(SURGERY_partGroup==Head,p=10)->Something went bang while [PATIENT_nameDef] was [activity], and [hosp_end]. [hosp_tail]</li>
 
         <!-- Faction and title lines (only for matching patients) -->
         <li>r_backstory(PATIENT_faction==TribeCivil,p=2)->[hosp_story_tribe]</li>
