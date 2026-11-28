@@ -34,7 +34,7 @@
     <BlacklistFactionsTitle>Refused factions</BlacklistFactionsTitle>
     <!-- patient drug policies -->
     <HospitalDrugPolicies>Patient drug policies</HospitalDrugPolicies>
-    <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency and mood limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
+    <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency, mood, joy, pain and disease limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
     <HospitalDrugListAll>All patients</HospitalDrugListAll>
     <HospitalDrugListInfection>Infection</HospitalDrugListInfection>
     <HospitalDrugListSurgery>Surgery</HospitalDrugListSurgery>
@@ -43,6 +43,17 @@
     <HospitalDrugListScars>Scars</HospitalDrugListScars>
     <HospitalDrugTeetotalers>Include teetotalers</HospitalDrugTeetotalers>
     <HospitalDrugTeetotalersTooltip>When enabled, teetotalers also get this list's drugs. When disabled, teetotalers skip this list.</HospitalDrugTeetotalersTooltip>
+    <!-- drug policy entry conditions -->
+    <HospitalCondTitle>Conditions: {0}</HospitalCondTitle>
+    <HospitalCondNoRequirement>No requirement</HospitalCondNoRequirement>
+    <HospitalCondPain>Minimum pain</HospitalCondPain>
+    <HospitalCondPainTip>Given only when the pawn's total pain is at the set percentage or higher. 0% = no requirement.</HospitalCondPainTip>
+    <HospitalCondSeverity>Minimum disease severity</HospitalCondSeverity>
+    <HospitalCondSeverityTip>Given only when the most severe unfinished disease (severity as a share of its lethal level) is at the set percentage or higher. A pawn without such a disease does not qualify. 0% = no requirement.</HospitalCondSeverityTip>
+    <HospitalCondLead>Minimum disease lead over immunity</HospitalCondLead>
+    <HospitalCondLeadTip>Given only when an unfinished disease's severity minus the pawn's immunity to it is at the set percentage or higher. A pawn without such a disease does not qualify. 0% = no requirement.</HospitalCondLeadTip>
+    <HospitalCondButtonTip>Extra conditions for this drug (pain, disease). Click to edit.</HospitalCondButtonTip>
+    <HospitalCondButtonTipActive>Extra conditions for this drug are set. Click to edit.</HospitalCondButtonTipActive>
     <!-- settings -->
     <HospitalMapSettings>Hospital policies</HospitalMapSettings>
     <HospitalOpeningHours>Opening hours</HospitalOpeningHours>

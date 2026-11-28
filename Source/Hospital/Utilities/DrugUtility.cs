@@ -127,12 +127,13 @@ public static class DrugUtility
         return false;
     }
 
-    /// <summary>Frequency, mood and joy limits of one policy entry (same rules as vanilla drug policies).</summary>
+    /// <summary>Frequency, mood and joy limits of one policy entry (same rules as vanilla drug policies), plus the extra pain / disease conditions.</summary>
     public static bool EntryDue(DrugPolicyEntry entry, Pawn pawn, PatientData data, int now)
     {
         if (entry == null || entry.drug == null || !entry.allowScheduled) return false;
         if (entry.onlyIfMoodBelow < 1f && pawn.needs?.mood != null && pawn.needs.mood.CurLevelPercentage >= entry.onlyIfMoodBelow) return false;
         if (entry.onlyIfJoyBelow < 1f && pawn.needs?.joy != null && pawn.needs.joy.CurLevelPercentage >= entry.onlyIfJoyBelow) return false;
+        if (!DrugEntryConditions.Met(entry, pawn)) return false;
         if (data != null && data.LastDrugTick.TryGetValue(entry.drug, out int last))
         {
             if (now - last < (int)(entry.daysFrequency * GenDate.TicksPerDay)) return false;
