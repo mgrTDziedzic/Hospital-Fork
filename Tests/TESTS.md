@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 167
+Total tests: 174
 
 ## AggressivePatientTests.cs
 
@@ -164,6 +164,13 @@ Total tests: 167
 | Drugs13 | `LeavingRemovesDrugBills` | leftover Administer bills are removed when the patient leaves | a patient with a waiting drug bill. | the patient is dismissed (same path as leaving: RemoveFromPatientList). | no administer bill is left on the pawn. |  |
 | Drugs14 | `LastDrugTickRoundTrip` | LastDrugTick survives save/load; an old save without it loads an empty dictionary | a PatientData with LastDrugTick entries. | it is saved to a temp file with the Scribe and loaded back. | LastDrugTick is intact. A PatientData without the node (old save) loads with an empty, non-null dictionary. |  |
 | Drugs15 | `PolicyAllowsNowRules` | PolicyAllowsNow follows policy, frequency and LastDrugTick; waiting Administer bill can be removed | a wounded patient. |  | PolicyAllowsNow (the IV Drug Infuser whitelist) is false without a policy, true with a due entry, false right after a dose (LastDrugTick) until the frequency passes; RemoveAdministerBillsFor drops the waiting bill. |  |
+| Drugs16 | `ConditionMinPain` | Minimum pain - drug given when pain >= X, not below; 0% = no requirement | a wounded patient (pain p > 0) and tea scheduled with Minimum pain set. | the minimum is at or below p, above p, and 0. | given at or below p (inclusive), not given above p; 0% = no requirement. |  |
+| Drugs17 | `ConditionPainZeroNoPain` | Minimum pain 0% is given with no pain at all; > 0% is not | a patient with no pain at all (infected, so still not healed) and a policy with Minimum pain 0%. | due-check; then Minimum pain 10%. | 0% is always given even with pain 0; 10% is not. |  |
+| Drugs18 | `ConditionMinSeverity` | Minimum disease severity - inclusive boundary, normalised by lethal severity | a patient with flu at severity 0.5 (normalised by the lethal level, 1.0 for flu) and tea scheduled. | Minimum disease severity is 50% (== value), 60%, 0%. | given at exactly 50%, not at 60%, given at 0%. |  |
+| Drugs19 | `ConditionMinLead` | Minimum disease lead over immunity - severity minus immunity, inclusive | a patient with flu, severity above immunity by a known gap g. | Minimum disease lead is floor(g), floor(g)+0.05. | given at or below g (inclusive), not given above g. Both conditions together need both met. |  |
+| Drugs20 | `ConditionNoDisease` | disease conditions are not met without an unfinished disease | a wounded patient with NO disease; tea scheduled. | Minimum disease severity > 0, Minimum lead > 0, then both 0. | not given with either disease condition above 0 (no disease = not met); given at 0%. |  |
+| Drugs21 | `ConditionsScribeAndCopy` | entry conditions survive Scribe save/load and CopyFrom; zero writes no node | an entry with all three conditions set (and one value that is not whole percent). | saved and loaded through Scribe (ExposeData); then a zero entry is saved; then CopyFrom. | values survive (rounded to whole percents); zero values write no node; copy carries the values and a copy of a zero entry clears them. |  |
+| Drugs22 | `ConditionsApplyToColonists` | colonists respect the entry conditions (AllowedToTakeScheduledNow) | a colonist-faction pawn using a vanilla drug policy with tea scheduled and Minimum pain set above their pain. | AllowedToTakeScheduledNow is asked; then the minimum is 0. | false while the condition is unmet, true at 0% (condition also applies to colonists). |  |
 
 ## ExternalCureTests.cs
 
