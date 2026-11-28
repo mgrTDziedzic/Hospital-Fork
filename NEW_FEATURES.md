@@ -21,6 +21,12 @@ Lets you choose which drugs patients receive while in your care.
 - A patient gets the drugs of every list that applies to them.
 - Only drugs marked **Scheduled** in the policy are given. Doctors administer them as
   medical bills, following the policy's frequency and mood/joy limits.
+- **Extra conditions per drug.** In the drug policy manager, a small button next to the name of a
+  drug marked **Scheduled** opens three sliders: **Minimum pain**, **Minimum disease severity** and
+  **Minimum disease lead over immunity** (severity minus immunity). The drug is given only when the
+  value is at or above the setting. 0% (the default) means no requirement. The disease settings
+  only look at diseases the pawn is not yet immune to; without such a disease they are not met.
+  The conditions also apply to colonists who use the policy.
 - **Include teetotalers** – per list, whether teetotaler patients also get those drugs.
 - Drugs are billed to the patient like other treatment. Billing for drugs comes from the original
   Hospital; what is new is that the drugs are given automatically.

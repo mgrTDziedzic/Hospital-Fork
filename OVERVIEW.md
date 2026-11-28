@@ -81,8 +81,8 @@ their satisfaction, time spent in the hospital and current bill. From here you c
 - **Medical care** and **food policy** for patients.
 - **Patient drug policies** – a drug policy for each kind of patient: all patients, infection,
   surgery, injuries and scars. A patient gets the drugs of every list that applies to them.
-  Doctors give the drugs marked "Scheduled", following the policy's frequency and mood/joy
-  limits, and the drugs are added to the bill. Each list can include or skip teetotalers ("Include teetotalers").
+  Doctors give the drugs marked "Scheduled", following the policy's frequency, mood/joy
+  limits and optional pain / disease minimums, and the drugs are added to the bill. Each list can include or skip teetotalers ("Include teetotalers").
   The base game has few suitable drugs, so most options come from other mods
   (e.g. Vanilla Brewing Expanded, Remedies).
 - **Refused** surgeries, diseases and factions you don't want to see.
