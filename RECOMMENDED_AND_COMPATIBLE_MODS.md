@@ -69,18 +69,29 @@ What's supported:
 
 Support suggested by: Pasaway
 
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3484624947)
+
 ### Reconstructive Surgery
 
-**Scars, mended.** Adds surgeries that remove old scars, repair organ scarring and reconstruct
-a nose or face.
+**Scars, mended.** That old gunshot scar that still aches, the burn across the face, the bone
+that healed crooked: in vanilla they stay for life. This mod adds mid-tier surgeries that
+revise scars, graft burned skin, correct malunions, reconstruct a face or a lost nose, and even
+repair scarring on internal organs. Turn your hospital into a place where veterans finally get
+patched up properly.
 
 What's supported:
-- Its scar surgeries (revise scar, reconstructive graft, correct malunion, reconstruct face,
+- Its treatments (revise scar, reconstructive graft, correct malunion, reconstruct face,
   repair organ scarring, reconstruct nose) can be ticked under Hospital policies → Default
-  surgeries. Every arriving patient with a matching scar then gets that surgery as a bill.
+  surgeries. Every arriving patient who has a matching scar, or is missing their nose, then
+  gets that surgery as a bill, whatever they came for. As with any default surgery, the
+  research must be done (with Scars and Beauty installed, its research and materials apply),
+  a colonist must have the skill and the materials must be in stock.
 - Its "plan full reconstruction" planner is never given to patients as a surgery.
+- Aesthetic contouring is not offered as a default surgery, because it treats no condition.
 
-Author: lemonade
+Support suggested by: Pasaway
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3797879473)
 
 ### Multi-Doctor Surgery
 

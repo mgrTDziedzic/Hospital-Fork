@@ -85,30 +85,24 @@ and the patient's Bio tab. When a patient with a story leaves, the message adds 
 to the story. Mass casualty patients get none. The mod setting "Show patient backstories"
 (default on) hides them.
 
-### Billing rulesets
-- The mod settings (Economy) have a "Billing ruleset" option. The default, "Original", is the
-  billing of Hospital (Fork) 3.0.x. Other rulesets ("Billing vX.X") will be added later.
-- Change it only when there are no patients in the hospital; a change applies at once to
-  all patients.
-
 ### Default surgeries
-- **Hospital policies → Default surgeries** is a list of treatments (surgeries that remove a
-  condition, for example excising a carcinoma, plus the scar surgeries of Reconstructive Surgery
-  when it is installed). Tick the ones you want.
-- With Plasteel Surgery installed, the list also has Increase Beauty (three tiers), Boost
-  Immunity and Laryngoplasty. They are added only when the patient's current traits already
-  fit (for example Laryngoplasty only with Annoying voice or Creepy breathing); the list shows which Beauty degrees each Increase Beauty tier changes; no trait is
-  changed to make them fit. They use the colony's materials (for example plasteel), and a
-  failed one counts like any failed surgery.
-- Every patient that arrives gets a bill for each ticked surgery that applies to them: the
-  patient has the condition, a colonist can do the surgery and the ingredients are in stock.
-  The stock must cover the bill together with the bills already queued on that patient and on
-  the other patients (an approximate count). Nothing is added when the surgery does not apply.
-- The bills are listed after the drug bills and before the patient's main surgery.
-  They are billed like any other surgery, and a failed one counts like any failed surgery.
-- Bills are added when the patient arrives, including patients of mass casualty events.
-  No default surgery is added once the patient has 10 bills in total (the main surgery and existing bills count). The remaining slots stay free for the "Administer drug" bills.
-- Default: empty list.
+Lets you choose surgeries that every arriving patient gets automatically, whatever they came for.
+
+- **Hospital policies → Default surgeries** lists the surgeries you can choose. Tick the ones
+  you want (default: none). The list has:
+  - treatments that remove a condition, e.g. excising a carcinoma;
+  - with **Reconstructive Surgery**: its scar, malunion, face, organ scarring and nose surgeries;
+  - with **Plasteel Surgery**: Increase Beauty (three tiers, labelled with the Beauty change each
+    one makes, e.g. "Ugly → Normal"), Boost Immunity and Laryngoplasty.
+- When a patient arrives (including mass casualty patients), they get a bill for each ticked
+  surgery that applies to them:
+  - the patient already has the condition or trait (e.g. a scar, or Annoying voice for
+    Laryngoplasty). Nothing is changed on the patient to make a surgery fit;
+  - a colonist can do the surgery and its research is done;
+  - the materials are in stock, counting the bills already queued for patients.
+- The bills come after the drug bills and before the patient's own surgery. They are billed like
+  any other surgery, and a failed one counts as a failed surgery.
+- No default surgery is added once a patient has 10 bills, so there is room left for drug bills.
 
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
