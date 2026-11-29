@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hospital.Billing;
 using UnityEngine;
 using Verse;
 
@@ -11,6 +12,10 @@ public class Settings : ModSettings
     // Display only: the backstory is always generated at arrival (MP: settings are per client, RNG use must not depend on them).
     public bool ShowPatientBackstories = true;
     public float SilverMultiplier = 1f;
+    // Id of the billing ruleset (see Billing/BillingRulesets.cs). "Original" = the billing of Hospital (Fork) 3.0.x.
+    public string BillingRulesetId = OriginalRuleset.RulesetId;
+    // Dev mode only: a second ruleset whose prices are written to the log next to the real ones. Empty = off. Never changes a bill.
+    public string BillingCompareRulesetId = "";
     // Shows the cosmetic 3x3 / 5x5 Patient Landing Spot variants in the build menu.
     public bool EnableLandingSpotVariants = true;
 
@@ -28,6 +33,8 @@ public class Settings : ModSettings
     public override void ExposeData()
     {
         Scribe_Values.Look(ref SilverMultiplier, "silverMultiplier", 1f);
+        Scribe_Values.Look(ref BillingRulesetId, "billingRulesetId", OriginalRuleset.RulesetId);
+        Scribe_Values.Look(ref BillingCompareRulesetId, "billingCompareRulesetId", "");
         Scribe_Values.Look(ref EnableLandingSpotVariants, "enableLandingSpotVariants", true);
         Scribe_Values.Look(ref ShowMessageAtArrival, "showMessageAtArrival", false);
         Scribe_Values.Look(ref ShowPatientBackstories, "showPatientBackstories", true);
@@ -59,6 +66,8 @@ public class Settings : ModSettings
 
         listingStandard.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, SilverMultiplier.ToString("0%"), 0f, 2f,
             "SilverMultiplierTooltip".Translate());
+
+        DoBillingRulesetSettings(listingStandard);
 
         listingStandard.GapLine();
         Text.Font = GameFont.Medium;
@@ -98,12 +107,48 @@ public class Settings : ModSettings
         listingStandard.End();
     }
 
+    private void DoBillingRulesetSettings(Listing_Standard listing)
+    {
+        // Both options are dev mode only for now (the feature is not official yet). The saved id is left untouched.
+        if (!Prefs.DevMode) return;
+        var active = BillingRulesets.Get(BillingRulesetId) ?? BillingRulesets.Original;
+        listing.Label("HospitalBillingRuleset".Translate(), tooltip: "HospitalBillingRulesetTooltip".Translate());
+        if (listing.ButtonText(active.Label))
+        {
+            var options = new List<FloatMenuOption>();
+            foreach (var ruleset in BillingRulesets.Selectable)
+            {
+                var chosen = ruleset;
+                options.Add(new FloatMenuOption(chosen.Label, () => BillingRulesetId = chosen.Id));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        var compare = BillingRulesets.Get(BillingCompareRulesetId);
+        listing.Label("HospitalBillingCompare".Translate(), tooltip: "HospitalBillingCompareTooltip".Translate());
+        if (listing.ButtonText(compare != null ? compare.Label : "HospitalBillingCompareNone".Translate().ToString()))
+        {
+            var options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("HospitalBillingCompareNone".Translate(), () => BillingCompareRulesetId = "")
+            };
+            foreach (var ruleset in BillingRulesets.All)
+            {
+                var chosen = ruleset;
+                options.Add(new FloatMenuOption(chosen.Label, () => BillingCompareRulesetId = chosen.Id));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+    }
+
     private void ResetToDefaults()
     {
         PreventIncapacitatedArrivals = true;
         ShowPatientBackstories = true;
         EnableLandingSpotVariants = true;
         SilverMultiplier = 1f;
+        BillingRulesetId = OriginalRuleset.RulesetId;
+        BillingCompareRulesetId = "";
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         PenalizeNonPlayerDeaths = false;

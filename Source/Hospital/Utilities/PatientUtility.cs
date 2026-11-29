@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Hospital.Billing;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -39,21 +40,35 @@ namespace Hospital.Utilities
         }
         public static void AddToBill(this Pawn pawn, HospitalMapComponent hospital, float silver, string reason = null)
         {
+            ApplyBill(pawn, hospital, silver, reason, null);
+        }
+
+        // Price asked from the active ruleset (and, in dev mode, from the comparison ruleset for the log).
+        public static void AddToBill(this Pawn pawn, HospitalMapComponent hospital, Func<BillingRuleset, float> price, string reason = null)
+        {
+            ApplyBill(pawn, hospital, price(BillingRulesets.Active), reason, BillingRulesets.ComparePrice(price));
+        }
+
+        // Adds to the bill and limits it to 0..BillCap of the active ruleset. compared = what the comparison ruleset would charge (log only).
+        public static void ApplyBill(Pawn pawn, HospitalMapComponent hospital, float silver, string reason, float? compared)
+        {
             if (pawn == null) return;
             if (!hospital.GetPatientData(pawn, out var patientData)) return;
             float before = patientData.Bill;
             patientData.Bill += silver;
-            patientData.Bill = Mathf.Clamp(patientData.Bill, 0, 4000);
-            LogBill(pawn, patientData.Bill - before, patientData.Bill, reason);
+            patientData.Bill = Mathf.Clamp(patientData.Bill, 0, BillingRulesets.Active.BillCap(new BillingContext(pawn, patientData, hospital)));
+            LogBill(pawn, patientData.Bill - before, patientData.Bill, reason, compared);
         }
 
         // Dev mode only. DevMode is checked first so nothing is formatted otherwise. Raw bill values; payout shown with the silver multiplier.
-        public static void LogBill(Pawn pawn, float added, float total, string reason)
+        // compared = price from the dev comparison ruleset for the same event, e.g. "+12 (Original: +8)".
+        public static void LogBill(Pawn pawn, float added, float total, string reason, float? compared = null)
         {
             if (!Prefs.DevMode) return;
             float mult = HospitalMod.Settings.SilverMultiplier;
             string payout = mult != 1f ? $" (payout x{mult:0.##} = {total * mult:0.#})" : "";
-            Log.Message($"[Hospital] Bill {added:+0.#;-0.#;+0} {pawn?.LabelShort} ({reason ?? "unspecified"}) -> total {total:0.#}{payout}");
+            string other = compared.HasValue && BillingRulesets.Compare != null ? $" ({BillingRulesets.Compare.Id}: {compared.Value:+0.#;-0.#;+0})" : "";
+            Log.Message($"[Hospital] Bill {added:+0.#;-0.#;+0}{other} {pawn?.LabelShort} ({reason ?? "unspecified"}) -> total {total:0.#}{payout}");
         }
         
         public static bool GetPatientRating(this Pawn pawn, out float score, HospitalMapComponent hospital)
@@ -190,26 +205,15 @@ namespace Hospital.Utilities
         
         public static float CalculateSilverToReceive(Pawn pawn, PatientData patientData)
         {
-            return patientData.Bill * HospitalMod.Settings.SilverMultiplier;
+            return BillingRulesets.Active.Payout(new BillingContext(pawn, patientData));
         }
 
         public static int CalculateGoodwillToGain(Pawn pawn, PatientData patientData)
         {
-            if (pawn.needs?.mood == null) return 0;
-            float score = Score(pawn, patientData);
-            int baseGoodwill;
-            if (score > 0.9f) baseGoodwill = 5;
-            else if (score > 0.8f) baseGoodwill = 4;
-            else if (score > 0.7f) baseGoodwill = 3;
-            else if (score > 0.6f) baseGoodwill = 2;
-            else if (pawn.needs.mood.curLevelInt > pawn.mindState.mentalBreaker.BreakThresholdMinor) baseGoodwill = 1; // ok stay
-            else if (pawn.needs.mood.curLevelInt < pawn.mindState.mentalBreaker.BreakThresholdMajor) return -1; // very unhappy stay
-            else return 0;
-            // scale positive goodwill by the configurable difficulty multiplier
-            return Mathf.RoundToInt(baseGoodwill * HospitalMod.Settings.GoodwillGainMultiplier);
+            return BillingRulesets.Active.Goodwill(new BillingContext(pawn, patientData));
         }
 
-        private static float Score(Pawn pawn, PatientData patientData)
+        internal static float Score(Pawn pawn, PatientData patientData)
         {
             if (pawn.needs?.mood == null) return 0;
             return Math.Min((pawn.needs.mood.CurInstantLevel - patientData.InitialMood)*3.5f, 100.0f);

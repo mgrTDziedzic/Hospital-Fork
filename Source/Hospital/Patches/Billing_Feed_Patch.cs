@@ -1,3 +1,4 @@
+using Hospital.Billing;
 using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
@@ -25,7 +26,8 @@ public class Billing_Feed_Patch
                 HospitalMapComponent hospital;
                 if (__instance.Deliveree.IsPatient(out hospital))
                 {
-                    __instance.Deliveree.AddToBill(hospital, Mathf.Clamp(__instance.Food.MarketValue * 1.1f, 0, 70),
+                    var context = new BillingContext(__instance.Deliveree, null, hospital) { Item = __instance.Food };
+                    __instance.Deliveree.AddToBill(hospital, ruleset => ruleset.PriceFeed(context),
                         Verse.Prefs.DevMode ? "meal: " + __instance.Food.def.label : null);
                 }
             });

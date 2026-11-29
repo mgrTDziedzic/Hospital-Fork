@@ -32,9 +32,17 @@
     <BlacklistSurgeriesTitle>Refused surgeries</BlacklistSurgeriesTitle>
     <BlacklistDiseasesTitle>Refused diseases</BlacklistDiseasesTitle>
     <BlacklistFactionsTitle>Refused factions</BlacklistFactionsTitle>
+    <!-- default surgeries -->
+    <HospitalDefaultSurgeries>Default surgeries ({0})</HospitalDefaultSurgeries>
+    <HospitalDefaultSurgeriesTitle>Default surgeries</HospitalDefaultSurgeriesTitle>
+    <HospitalDefaultSurgeriesHint>Checked surgeries are added as bills to arriving patients. The list holds treatments and, with Plasteel Surgery, a few elective surgeries (Increase Beauty, Boost Immunity, Laryngoplasty). Elective ones use the colony's materials (for example plasteel).</HospitalDefaultSurgeriesHint>
+    <HospitalDefaultSurgeryNormal>Normal</HospitalDefaultSurgeryNormal>
+    <HospitalDefaultSurgeryFromTo>{0} → {1}</HospitalDefaultSurgeryFromTo>
+    <HospitalDefaultSurgeryBeauty>Increase beauty: {0}</HospitalDefaultSurgeryBeauty>
+    <HospitalDefaultSurgeriesTooltip>Treatments added to every arriving patient the surgery applies to, after any drug bills and before the patient's main surgery. A bill is added only when the patient has the condition and a colonist can do the surgery with the ingredients in stock. The list also has supported elective surgeries (for example Increase Beauty from Plasteel Surgery); they are added only when the patient's current traits fit, nothing is prepared, and they use the colony's materials (for example plasteel) if enough are in stock. They are billed like any other surgery, and a failed one counts like any failed surgery.</HospitalDefaultSurgeriesTooltip>
     <!-- patient drug policies -->
     <HospitalDrugPolicies>Patient drug policies</HospitalDrugPolicies>
-    <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency and mood limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
+    <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency, mood, joy, pain and disease limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
     <HospitalDrugListAll>All patients</HospitalDrugListAll>
     <HospitalDrugListInfection>Infection</HospitalDrugListInfection>
     <HospitalDrugListSurgery>Surgery</HospitalDrugListSurgery>
@@ -43,6 +51,17 @@
     <HospitalDrugListScars>Scars</HospitalDrugListScars>
     <HospitalDrugTeetotalers>Include teetotalers</HospitalDrugTeetotalers>
     <HospitalDrugTeetotalersTooltip>When enabled, teetotalers also get this list's drugs. When disabled, teetotalers skip this list.</HospitalDrugTeetotalersTooltip>
+    <!-- drug policy entry conditions -->
+    <HospitalCondTitle>Conditions: {0}</HospitalCondTitle>
+    <HospitalCondNoRequirement>No requirement</HospitalCondNoRequirement>
+    <HospitalCondPain>Minimum pain</HospitalCondPain>
+    <HospitalCondPainTip>Given only when the pawn's total pain is at the set percentage or higher. 0% = no requirement.</HospitalCondPainTip>
+    <HospitalCondSeverity>Minimum disease severity</HospitalCondSeverity>
+    <HospitalCondSeverityTip>Given only when the most severe unfinished disease (severity as a share of its lethal level) is at the set percentage or higher. A pawn without such a disease does not qualify. 0% = no requirement.</HospitalCondSeverityTip>
+    <HospitalCondLead>Minimum disease lead over immunity</HospitalCondLead>
+    <HospitalCondLeadTip>Given only when an unfinished disease's severity minus the pawn's immunity to it is at the set percentage or higher. A pawn without such a disease does not qualify. 0% = no requirement.</HospitalCondLeadTip>
+    <HospitalCondButtonTip>Extra conditions for this drug (pain, disease). Click to edit.</HospitalCondButtonTip>
+    <HospitalCondButtonTipActive>Extra conditions for this drug are set. Click to edit.</HospitalCondButtonTipActive>
     <!-- settings -->
     <HospitalMapSettings>Hospital policies</HospitalMapSettings>
     <HospitalOpeningHours>Opening hours</HospitalOpeningHours>
@@ -59,6 +78,12 @@
     <MceAcceptDangerTooltip>When enabled, mass casualty events can happen while enemies such as manhunters are on the map. When disabled, they wait until the map is safe. Dangerous weather is governed by "Allow patients during danger".\n\nDefault: Enabled</MceAcceptDangerTooltip>
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Multiplies the amount patients pay for treatment.\n\nDefault: 100%</SilverMultiplierTooltip>
+    <HospitalBillingRuleset>Billing ruleset</HospitalBillingRuleset>
+    <HospitalBillingRulesetTooltip>Chooses the rules used to price treatment, pay out silver and award goodwill. "Original" is the billing of Hospital (Fork) 3.0.x.\n\nChange the ruleset only when there are no patients in the hospital: a bill that was started under one ruleset is finished under the other.\n\nDefault: Original</HospitalBillingRulesetTooltip>
+    <HospitalBillingRuleset_Original>Original</HospitalBillingRuleset_Original>
+    <HospitalBillingCompare>Compare billing with (dev mode)</HospitalBillingCompare>
+    <HospitalBillingCompareTooltip>Dev mode only. Writes the price this ruleset would have charged next to the real one in the log, e.g. "+12 (Original: +8)". Never changes a bill.\n\nDefault: None</HospitalBillingCompareTooltip>
+    <HospitalBillingCompareNone>None</HospitalBillingCompareNone>
     <!-- economy / difficulty -->
     <HospitalModName>Hospital</HospitalModName>
     <EconomySettings>Economy</EconomySettings>
@@ -84,7 +109,7 @@
     <ShowMessageAtArrival>Show message instead of letter</ShowMessageAtArrival>
     <ShowMessageAtArrivalTooltip>When enabled, a new patient's arrival is shown as a message instead of a letter.\n\nDefault: Disabled</ShowMessageAtArrivalTooltip>
     <ShowPatientBackstories>Show patient backstories</ShowPatientBackstories>
-    <ShowPatientBackstoriesTooltip>When enabled, the generated backstory of wounded and sick patients is shown in the arrival letter and in tooltips (Diagnosis column of the Hospital tab, patient chip in the Bio tab).\n\nDefault: Enabled</ShowPatientBackstoriesTooltip>
+    <ShowPatientBackstoriesTooltip>When enabled, the generated backstory of patients is shown in the arrival letter and in tooltips (Diagnosis column of the Hospital tab, patient chip in the Bio tab).\n\nDefault: Enabled</ShowPatientBackstoriesTooltip>
     <PreventIncapacitatedArrivals>Prevent incapacitated arrivals</PreventIncapacitatedArrivals>
     <PreventIncapacitatedArrivalsTooltip>When enabled, arriving patients are wounded only up to the point of collapse, so they can still walk. Disable it for harder mass casualty events with downed patients you must rescue.\n\nDefault: Enabled</PreventIncapacitatedArrivalsTooltip>
     <EnableLandingSpotVariants>Show patient landing pads</EnableLandingSpotVariants>

@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using HarmonyLib;
+using Hospital.Billing;
 using Hospital.Utilities;
 using RimWorld;
 using UnityEngine;
@@ -131,16 +132,15 @@ public static class IVDrugInfuserCompat
         // Price: medicine uses the tend rule, everything else the administer-bill rule.
         public static float PriceOf(ThingDef def)
         {
-                return def.IsMedicine
-                        ? Mathf.Clamp(def.BaseMarketValue * 1.2f, 0, 70)
-                        : Mathf.Max(def.BaseMarketValue, 10f);
+                return BillingRulesets.Active.PriceInfusion(new BillingContext(null) { ItemDef = def });
         }
 
         internal static void Bill(Pawn pawn, ThingDef def)
         {
                 if (pawn == null || !pawn.IsPatient(out var hospital, activeOnly: true)) return;
                 if (!hospital.GetPatientData(pawn, out var data)) return;
-                pawn.AddToBill(hospital, PriceOf(def), Prefs.DevMode ? "IV Drug Infuser: " + def.label : null);
+                var context = new BillingContext(pawn, data, hospital) { ItemDef = def };
+                pawn.AddToBill(hospital, ruleset => ruleset.PriceInfusion(context), Prefs.DevMode ? "IV Drug Infuser: " + def.label : null);
                 data.LastDrugTick[def] = Find.TickManager.TicksGame;
                 // A waiting Administer bill for the same drug would give a second dose.
                 if (!def.IsMedicine) DrugUtility.RemoveAdministerBillsFor(pawn, def);

@@ -46,12 +46,14 @@ namespace Hospital
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.RefuseOperation)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.UnRefuseOperation)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetRefusedOperation)));
+                MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetDefaultSurgery)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetRefusedDisease)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetRefusedFaction)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetPatientFoodPolicy)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetDrugPolicySynced)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetDrugTeetotalSynced)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(Multiplayer), nameof(SyncOpeningHour)));
+                MP.RegisterSyncMethod(AccessTools.Method(typeof(Hospital.Utilities.DrugEntryConditions), nameof(Hospital.Utilities.DrugEntryConditions.SetSynced)));
                 //MP.RegisterSyncMethod(AccessTools.Method(typeof(IncidentWorker_PatientArrives),
                 //    nameof(IncidentWorker_PatientArrives.TryExecuteWorker)));
                 //MP.RegisterSyncMethod(AccessTools.Method(typeof(TransitionAction_EnsureHaveNearbyExitDestination),

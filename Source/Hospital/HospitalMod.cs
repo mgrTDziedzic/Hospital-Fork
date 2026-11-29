@@ -25,6 +25,7 @@ namespace Hospital
                 Compat.PlasteelCompat.Startup();
                 Compat.MedPodCompat.Startup();
                 Compat.IVDrugInfuserCompat.Startup();
+                Compat.ReconstructiveSurgeryCompat.Startup();
             });
         }
         /// <summary>

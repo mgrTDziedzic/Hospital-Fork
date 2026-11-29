@@ -76,7 +76,7 @@ namespace HospitalTests
             };
         }
 
-        // Shows 20 generated wound backstories per category in a window (and logs a copy) for a throwaway test pawn.
+        // Shows 20 generated wound, disease and surgery backstories per category in a window (and logs a copy) for a throwaway test pawn.
         private static void BackstorySample()
         {
             bool openBefore = Log.openOnMessage;
@@ -110,6 +110,49 @@ namespace HospitalTests
                         int seed = Rand.Int;
                         sb.AppendLine(BackstoryUtility.Resolve(pawn, seed, category, flu));
                         sb.AppendLine("    " + BackstoryUtility.ResolveLeave(pawn, seed, category, flu));
+                    }
+                }
+                foreach (SurgeryCategory category in Enum.GetValues(typeof(SurgeryCategory)))
+                {
+                    sb.AppendLine();
+                    string defName = category == SurgeryCategory.Implant ? "InstallJoywire" : category == SurgeryCategory.Organ ? "InstallNaturalHeart"
+                        : category == SurgeryCategory.Cure ? "ExciseCarcinoma" : category == SurgeryCategory.Generic ? "Sterilize"
+                        : category == SurgeryCategory.Cosmetic ? "PS_IncreaseBeautyBasic" : "InstallBionicArm";
+                    var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(defName);
+                    // The part and group the game would save for these recipes (Prosthetic: left arm, Organ: the heart, Cure: a carcinoma on the liver).
+                    string part = category == SurgeryCategory.Prosthetic ? "left arm" : category == SurgeryCategory.Organ ? "heart" : category == SurgeryCategory.Cure ? "liver" : null;
+                    var partGroup = category == SurgeryCategory.Prosthetic ? SurgeryPartGroup.Limb : category == SurgeryCategory.Organ ? SurgeryPartGroup.Heart : category == SurgeryCategory.Cure ? SurgeryPartGroup.Liver : SurgeryPartGroup.Other;
+                    // Cosmetic is only reached by the Plasteel Surgery recipe; without the mod the texts use the fallback label.
+                    sb.AppendLine(category == SurgeryCategory.Cosmetic && recipe == null ? "== Surgery Cosmetic (Plasteel Surgery not loaded, sample label only)" : "== Surgery " + category + " (" + defName + (part != null ? ", part: " + part : "") + ")");
+                    for (int i = 0; i < 20; i++)
+                    {
+                        int seed = Rand.Int;
+                        sb.AppendLine(BackstoryUtility.Resolve(pawn, seed, category, recipe, part, partGroup));
+                        sb.AppendLine("    " + BackstoryUtility.ResolveLeave(pawn, seed, category, recipe, part, partGroup));
+                    }
+                }
+                // Part themes: category and recipe that fit each group, 8 texts each.
+                var groupSamples = new (SurgeryPartGroup group, SurgeryCategory category, string recipe, string part)[]
+                {
+                    (SurgeryPartGroup.Liver, SurgeryCategory.Organ, "InstallNaturalLiver", "liver"),
+                    (SurgeryPartGroup.Kidney, SurgeryCategory.Organ, "InstallNaturalKidney", "left kidney"),
+                    (SurgeryPartGroup.Heart, SurgeryCategory.Organ, "InstallBionicHeart", "heart"),
+                    (SurgeryPartGroup.Lung, SurgeryCategory.Organ, "InstallNaturalLung", "right lung"),
+                    (SurgeryPartGroup.Stomach, SurgeryCategory.Organ, "InstallBionicStomach", "stomach"),
+                    (SurgeryPartGroup.Limb, SurgeryCategory.Prosthetic, "InstallBionicArm", "left arm"),
+                    (SurgeryPartGroup.Head, SurgeryCategory.Prosthetic, "InstallBionicEye", "right eye"),
+                    (SurgeryPartGroup.Liver, SurgeryCategory.Cure, "ExciseCarcinoma", "liver"),
+                };
+                foreach (var sample in groupSamples)
+                {
+                    sb.AppendLine();
+                    var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(sample.recipe);
+                    sb.AppendLine("== Surgery part " + sample.group + " / " + sample.category + " (" + sample.recipe + ", " + sample.part + ")");
+                    for (int i = 0; i < 8; i++)
+                    {
+                        int seed = Rand.Int;
+                        sb.AppendLine(BackstoryUtility.Resolve(pawn, seed, sample.category, recipe, sample.part, sample.group));
+                        sb.AppendLine("    " + BackstoryUtility.ResolveLeave(pawn, seed, sample.category, recipe, sample.part, sample.group));
                     }
                 }
                 string text = sb.ToString();

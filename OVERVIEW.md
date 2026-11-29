@@ -83,8 +83,16 @@ their satisfaction, time spent in the hospital and current bill. From here you c
   surgery, injuries and scars. A patient gets the drugs of every list that applies to them.
   Doctors give the drugs marked "Scheduled", following the policy's frequency and mood/joy
   limits, and the drugs are added to the bill. Each list can include or skip teetotalers ("Include teetotalers").
+  In the drug policy manager, each scheduled drug can also get a minimum pain, a minimum
+  disease severity and a minimum disease lead over immunity: the drug is given only when the
+  patient reaches that value. These conditions also apply to colonists who use the same policy.
   The base game has few suitable drugs, so most options come from other mods
   (e.g. Vanilla Brewing Expanded, Remedies).
+- **Default surgeries** – surgeries every arriving patient gets automatically when they apply
+  to them, e.g. scar removal from Reconstructive Surgery or Increase Beauty from Plasteel
+  Surgery. A bill is added only if the patient has the condition, a colonist can do the surgery
+  and the materials are in stock. These bills come after the drug bills and before the patient's
+  own surgery, and are billed like any other surgery.
 - **Refused** surgeries, diseases and factions you don't want to see.
 
 ### Mod settings (global)

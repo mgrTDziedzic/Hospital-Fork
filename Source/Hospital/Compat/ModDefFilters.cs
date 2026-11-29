@@ -32,8 +32,12 @@ public static class ModDefFilters
         }
 
         // Surgeries of other mods that are never assigned (android parts, Genetic Rim implants).
+        // Reconstructive Surgery "FullReconstruction" is a planner bill (the mod replaces it with one bill per scar),
+        // never a treatment: excluded everywhere.
+        public const string FullReconstructionDefName = "FullReconstruction";
+
         public static bool IsExcludedSurgery(RecipeDef recipe)
         {
-                return IsAndroidDef(recipe) || IsGeneticRimDef(recipe);
+                return IsAndroidDef(recipe) || IsGeneticRimDef(recipe) || recipe?.defName == FullReconstructionDefName;
         }
 }

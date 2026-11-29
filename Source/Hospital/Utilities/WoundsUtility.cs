@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
  using RimWorld;
  using UnityEngine;
+using Hospital.Billing;
 using Verse;
 
 namespace Hospital.Utilities;
@@ -21,7 +22,7 @@ public class WoundsUtility
         float rnd = Rand.Value;
         int damage = RollDamage(rnd, HospitalMod.Settings.WoundSeverityMultiplier);
         DamageParts(pawn, damage, null);
-        patientData.Bill = 10;// Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f);
+        BillingRulesets.ApplyBaseFee(pawn, patientData);
         patientData.Cure = "CureWounds".Translate();
         patientData.Diagnosis = "DiagnosisWounds".Translate();
     }
@@ -100,7 +101,7 @@ public class WoundsUtility
         float rnd = Rand.Value;
         int damage = RollDamage(rnd, HospitalMod.Settings.WoundSeverityMultiplier);
         DamageParts(pawn, damage, DamageDefOf.Bullet);
-        patientData.Bill = 10;// Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f);
+        BillingRulesets.ApplyBaseFee(pawn, patientData);
         patientData.Cure = "CureWounds".Translate();
         patientData.Diagnosis = "DiagnosisWounds".Translate();
     }
@@ -110,7 +111,7 @@ public class WoundsUtility
         float rnd = Rand.Value;
         int damage = RollDamage(rnd, HospitalMod.Settings.WoundSeverityMultiplier);
         DamageParts(pawn, damage, (new List<DamageDef>() {DamageDefOf.Crush, DamageDefOf.Scratch, DamageDefOf.Cut}).RandomElement());
-        patientData.Bill = 10;// Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f);
+        BillingRulesets.ApplyBaseFee(pawn, patientData);
         patientData.Cure = "CureWounds".Translate();
         patientData.Diagnosis = "DiagnosisWounds".Translate();
     }
@@ -120,7 +121,7 @@ public class WoundsUtility
         float rnd = Rand.Value;
         int damage = RollDamage(rnd, HospitalMod.Settings.WoundSeverityMultiplier);
         DamageParts(pawn, damage, DamageDefOf.Burn);
-        patientData.Bill = 10;// Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f);
+        BillingRulesets.ApplyBaseFee(pawn, patientData);
         patientData.Cure = "CureWounds".Translate();
         patientData.Diagnosis = "DiagnosisWounds".Translate();
     }

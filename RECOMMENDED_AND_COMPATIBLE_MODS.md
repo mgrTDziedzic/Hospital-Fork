@@ -28,6 +28,8 @@ What's supported:
 - Laryngoplasty patients arrive with Annoying voice or Creepy breathing.
 - Beauty surgery patients arrive with a Beauty trait the surgery accepts.
 - Boost immunity is never requested by Super-immune patients.
+- Increase Beauty, Boost Immunity and Laryngoplasty can be ticked as default surgeries
+  (Hospital policies); they are added only when the patient's traits already fit.
 - Feminize is requested only by women, Masculinize only by men.
 - Decrease Beauty and most body-type changes are blacklisted by default on new maps
   (you can turn them back on in the map settings).
@@ -66,6 +68,30 @@ What's supported:
   would rarely be noticeable.
 
 Support suggested by: Pasaway
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3484624947)
+
+### Reconstructive Surgery
+
+**Scars, mended.** That old gunshot scar that still aches, the burn across the face, the bone
+that healed crooked: in vanilla they stay for life. This mod adds mid-tier surgeries that
+revise scars, graft burned skin, correct malunions, reconstruct a face or a lost nose, and even
+repair scarring on internal organs. Turn your hospital into a place where veterans finally get
+patched up properly.
+
+What's supported:
+- Its treatments (revise scar, reconstructive graft, correct malunion, reconstruct face,
+  repair organ scarring, reconstruct nose) can be ticked under Hospital policies → Default
+  surgeries. Every arriving patient who has a matching scar, or is missing their nose, then
+  gets that surgery as a bill, whatever they came for. As with any default surgery, the
+  research must be done (with Scars and Beauty installed, its research and materials apply),
+  a colonist must have the skill and the materials must be in stock.
+- Its "plan full reconstruction" planner is never given to patients as a surgery.
+- Aesthetic contouring is not offered as a default surgery, because it treats no condition.
+
+Support suggested by: Pasaway
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3797879473)
 
 ### Multi-Doctor Surgery
 

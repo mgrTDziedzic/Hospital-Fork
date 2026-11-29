@@ -60,7 +60,7 @@
 
         <li>hosp_twist->the [AdjectiveLarge] [Animal] sneezed in [PATIENT_possessive] face</li>
         <li>hosp_twist->a stranger from [hosp_town] coughed on [PATIENT_objective]</li>
-        <li>hosp_twist->the [Animal] named [hosp_petname] licked [PATIENT_possessive] face</li>
+        <li>hosp_twist->the [Animal] licked [PATIENT_possessive] face</li>
         <li>hosp_twist->the [PersonJob] offered [PATIENT_objective] a spoonful of something suspicious</li>
         <li>hosp_twist->[PATIENT_possessive] [PersonFamily] decided that washing was overrated</li>
         <li>hosp_twist->the [Mechanoid] woke up and sneezed</li>
@@ -164,7 +164,7 @@
         <li>act_infection->cleaning the [Animal] pen barefoot</li>
         <li>act_infection->playing [Game] in a muddy pit</li>
         <li>act_infection->ignoring a tiny wound for the sake of [ConceptBadass]</li>
-        <li>act_infection->letting the [Animal] named [hosp_petname] chew on a sore finger</li>
+        <li>act_infection->letting the [Animal] chew on a sore finger</li>
 
         <li>act_toxic->sniffing the [Color] dye</li>
         <li>act_toxic->sleeping next to a fuming generator</li>
@@ -199,7 +199,6 @@
       <rulesFiles>
         <li>hosp_business->Words/Nouns/BusinessTypes</li>
         <li>hosp_bizname->Names/Business</li>
-        <li>hosp_petname->Names/Animal_Unisex</li>
         <li>hosp_town->Names/OutlanderTown</li>
         <li>hosp_curious->Words/Adjectives/Curious</li>
         <li>hosp_group->Words/Nouns/GroupNames</li>

@@ -697,5 +697,208 @@ namespace HospitalTests
             Assert.True(DrugUtility.RemoveAdministerBillsFor(rig.Pawn, tea) == 1, "waiting bill removed");
             Assert.False(DrugUtility.HasPendingBillFor(rig.Pawn, tea), "no bill left");
         }
+
+        // ---------- entry conditions (minimum pain / disease severity / disease lead over immunity) ----------
+
+        private static float Floor2(float v) { return UnityEngine.Mathf.Floor(v * 100f) / 100f; }
+
+        private static HediffComp_Immunizable FluComp(Pawn pawn)
+        {
+            return pawn.health.hediffSet.hediffs.Select(h => h.TryGetComp<HediffComp_Immunizable>()).First(c => c != null);
+        }
+
+        // Given: a wounded patient (pain p > 0) and tea scheduled with Minimum pain set.
+        // When:  the minimum is at or below p, above p, and 0.
+        // Then:  given at or below p (inclusive), not given above p; 0% = no requirement.
+        [HospitalTest("Drugs16: Minimum pain - drug given when pain >= X, not below; 0% = no requirement")]
+        public static void ConditionMinPain(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = WoundedPatient(ctx);
+            var policy = Policy(ctx, tea);
+            rig.Hospital.DrugsAllPatients = policy;
+            float pain = rig.Pawn.health.hediffSet.PainTotal;
+            Assert.True(pain >= 0.02f, "precondition: test wound hurts, pain=" + pain);
+            var entry = policy[tea];
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Pain, Floor2(pain));
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, Find.TickManager.TicksGame), "pain == X (floored) must be given, pain=" + pain);
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Pain, Floor2(pain) + 0.05f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, Find.TickManager.TicksGame), "pain below X must not be given, pain=" + pain);
+            ExpectSchedule(rig, 0, "bill added while pain is below the minimum");
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Pain, 0f);
+            ExpectSchedule(rig, 1, "bill added with 0% (no requirement)");
+        }
+
+        // Given: a patient with no pain at all (infected, so still not healed) and a policy with Minimum pain 0%.
+        // When:  due-check; then Minimum pain 10%.
+        // Then:  0% is always given even with pain 0; 10% is not.
+        [HospitalTest("Drugs17: Minimum pain 0% is given with no pain at all; > 0% is not")]
+        public static void ConditionPainZeroNoPain(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = HealthyPatient(ctx);
+            AddInfection(rig);
+            var policy = Policy(ctx, tea);
+            var entry = policy[tea];
+            Assert.True(rig.Pawn.health.hediffSet.PainTotal < 0.01f, "precondition: no pain");
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, Find.TickManager.TicksGame), "0% must be given without pain");
+            DrugEntryConditions.Set(entry, DrugConditionKind.Pain, 0.1f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, Find.TickManager.TicksGame), "10% must not be given without pain");
+        }
+
+        // Given: a patient with flu at severity 0.5 (normalised by the lethal level, 1.0 for flu) and tea scheduled.
+        // When:  Minimum disease severity is 50% (== value), 60%, 0%.
+        // Then:  given at exactly 50%, not at 60%, given at 0%.
+        [HospitalTest("Drugs18: Minimum disease severity - inclusive boundary, normalised by lethal severity")]
+        public static void ConditionMinSeverity(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = WoundedPatient(ctx);
+            AddInfection(rig);
+            var flu = rig.Pawn.health.hediffSet.hediffs.First(h => h.TryGetComp<HediffComp_Immunizable>() != null);
+            flu.Severity = 0.5f * (flu.def.lethalSeverity > 0f ? flu.def.lethalSeverity : 1f);
+            var entry = Policy(ctx, tea)[tea];
+            int now = Find.TickManager.TicksGame;
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.5f);
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "severity == X must be given");
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.6f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "severity below X must not be given");
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0f);
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "0% = no requirement");
+        }
+
+        // Given: a patient with flu, severity above immunity by a known gap g.
+        // When:  Minimum disease lead is floor(g), floor(g)+0.05.
+        // Then:  given at or below g (inclusive), not given above g. Both conditions together need both met.
+        [HospitalTest("Drugs19: Minimum disease lead over immunity - severity minus immunity, inclusive")]
+        public static void ConditionMinLead(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = WoundedPatient(ctx);
+            AddInfection(rig);
+            var comp = FluComp(rig.Pawn);
+            var flu = comp.parent;
+            flu.Severity = 0.6f * (flu.def.lethalSeverity > 0f ? flu.def.lethalSeverity : 1f);
+            float gap = DrugEntryConditions.NormalizedSeverity(flu) - comp.Immunity;
+            Assert.True(gap > 0.1f, "precondition: severity leads immunity, gap=" + gap);
+            var entry = Policy(ctx, tea)[tea];
+            int now = Find.TickManager.TicksGame;
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, Floor2(gap));
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "gap >= X must be given, gap=" + gap);
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, Floor2(gap) + 0.05f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "gap below X must not be given, gap=" + gap);
+
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, Floor2(gap));
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.95f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "conditions combine with AND: severity not met");
+        }
+
+        // Given: a wounded patient with NO disease; tea scheduled.
+        // When:  Minimum disease severity > 0, Minimum lead > 0, then both 0.
+        // Then:  not given with either disease condition above 0 (no disease = not met); given at 0%.
+        [HospitalTest("Drugs20: disease conditions are not met without an unfinished disease")]
+        public static void ConditionNoDisease(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = WoundedPatient(ctx);
+            var entry = Policy(ctx, tea)[tea];
+            int now = Find.TickManager.TicksGame;
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.01f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "severity condition without disease");
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0f);
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, 0.01f);
+            Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "lead condition without disease");
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, 0f);
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "0% = no requirement, even with no disease");
+        }
+
+        // Given: an entry with all three conditions set (and one value that is not whole percent).
+        // When:  saved and loaded through Scribe (ExposeData); then a zero entry is saved; then CopyFrom.
+        // Then:  values survive (rounded to whole percents); zero values write no node; copy carries the values and a copy of a zero entry clears them.
+        [HospitalTest("Drugs21: entry conditions survive Scribe save/load and CopyFrom; zero writes no node")]
+        public static void ConditionsScribeAndCopy(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var entry = Policy(ctx, tea)[tea];
+            DrugEntryConditions.Set(entry, DrugConditionKind.Pain, 0.3f);
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.457f);
+            DrugEntryConditions.Set(entry, DrugConditionKind.Lead, 0.1f);
+
+            var loaded = RoundTripEntry(entry, out string xml);
+            Assert.True(xml.Contains(DrugEntryConditions.PainNode) && xml.Contains(DrugEntryConditions.SeverityNode) && xml.Contains(DrugEntryConditions.LeadNode), "nodes written");
+            Assert.True(Math.Abs(DrugEntryConditions.Get(loaded, DrugConditionKind.Pain) - 0.3f) < 0.0001f, "pain loaded");
+            Assert.True(Math.Abs(DrugEntryConditions.Get(loaded, DrugConditionKind.Severity) - 0.46f) < 0.0001f, "severity loaded, whole percent");
+            Assert.True(Math.Abs(DrugEntryConditions.Get(loaded, DrugConditionKind.Lead) - 0.1f) < 0.0001f, "lead loaded");
+
+            var copy = new DrugPolicyEntry();
+            copy.CopyFrom(entry);
+            Assert.True(Math.Abs(DrugEntryConditions.Get(copy, DrugConditionKind.Pain) - 0.3f) < 0.0001f, "pain copied");
+            Assert.True(Math.Abs(DrugEntryConditions.Get(copy, DrugConditionKind.Lead) - 0.1f) < 0.0001f, "lead copied");
+
+            var plain = new DrugPolicyEntry { drug = tea };
+            RoundTripEntry(plain, out string plainXml);
+            Assert.False(plainXml.Contains("hospital_min"), "no condition node for an entry without conditions");
+            copy.CopyFrom(plain);
+            Assert.False(DrugEntryConditions.HasAny(copy), "copying an entry without conditions clears them");
+        }
+
+        // Given: a colonist-faction pawn using a vanilla drug policy with tea scheduled and Minimum pain set above their pain.
+        // When:  AllowedToTakeScheduledNow is asked; then the minimum is 0.
+        // Then:  false while the condition is unmet, true at 0% (condition also applies to colonists).
+        [HospitalTest("Drugs22: colonists respect the entry conditions (AllowedToTakeScheduledNow)")]
+        public static void ConditionsApplyToColonists(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = HealthyPatient(ctx);
+            var tracker = rig.Pawn.drugs;
+            Assert.NotNull(tracker, "pawn has no drug tracker");
+            var old = tracker.CurrentPolicy;
+            ctx.OnCleanup(() => tracker.CurrentPolicy = old);
+            var policy = Policy(ctx, tea);
+            tracker.CurrentPolicy = policy;
+            Assert.True(rig.Pawn.health.hediffSet.PainTotal < 0.01f, "precondition: no pain");
+            Assert.True(tracker.AllowedToTakeScheduledNow(tea), "precondition: allowed without conditions");
+
+            DrugEntryConditions.Set(policy[tea], DrugConditionKind.Pain, 0.5f);
+            Assert.False(tracker.AllowedToTakeScheduledNow(tea), "pain 0 < 50% must block the colonist");
+            DrugEntryConditions.Set(policy[tea], DrugConditionKind.Pain, 0f);
+            Assert.True(tracker.AllowedToTakeScheduledNow(tea), "0% = no requirement");
+        }
+
+        // Saves an entry to a temp file (returns the XML text) and loads it back.
+        private static DrugPolicyEntry RoundTripEntry(DrugPolicyEntry entry, out string xml)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "hospital_drugentry_" + Guid.NewGuid().ToString("N") + ".xml");
+            try
+            {
+                Scribe.saver.InitSaving(path, "root");
+                try
+                {
+                    Scribe_Deep.Look(ref entry, "entry");
+                    Scribe.saver.FinalizeSaving();
+                }
+                catch { Scribe.saver.ForceStop(); throw; }
+                xml = File.ReadAllText(path);
+
+                DrugPolicyEntry loaded = null;
+                Scribe.loader.InitLoading(path);
+                try
+                {
+                    Scribe_Deep.Look(ref loaded, "entry");
+                    Scribe.loader.FinalizeLoading();
+                }
+                catch { Scribe.loader.ForceStop(); throw; }
+                return loaded;
+            }
+            finally
+            {
+                try { File.Delete(path); } catch { }
+            }
+        }
     }
 }

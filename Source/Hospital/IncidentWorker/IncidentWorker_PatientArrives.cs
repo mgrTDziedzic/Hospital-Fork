@@ -92,9 +92,9 @@ namespace Hospital
             {
                 text += "\n\n" + "PatientSedatedWarning".Translate(HospitalMod.Settings.SedationHours.ToString("0.#"));
             }
-            if (patient.Type == PatientType.Wounds || patient.Type == PatientType.Disease)
+            if (patient.Type == PatientType.Wounds || patient.Type == PatientType.Disease || patient.Type == PatientType.Surgery)
             {
-                BackstoryUtility.AssignBackstory(pawn, patient); // wound or disease texts by type
+                BackstoryUtility.AssignBackstory(pawn, patient); // wound, disease or surgery texts by type
                 string backstory = BackstoryUtility.GetBackstory(pawn, patient);
                 if (!backstory.NullOrEmpty()) text += "\n\n" + backstory;
             }
@@ -116,6 +116,7 @@ namespace Hospital
         {
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
             PatientData data = IncidentHelper.PrepareAndInjure(map, hospital, pawn, loc, spec, out _);
+            DefaultSurgeryUtility.TryAddDefaultSurgeries(pawn, data, hospital);
 
             // Now scoop the (already damaged) pawn back into a drop pod for the arrival animation.
             if (pawn.Spawned) pawn.DeSpawn();

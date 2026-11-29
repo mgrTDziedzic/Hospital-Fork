@@ -131,6 +131,93 @@ public static class PlasteelCompat
                 if (trait != null && pawn.story.traits.allTraits.Contains(trait)) pawn.story.traits.RemoveTrait(trait);
         }
 
+        // ---------- Default surgeries (elective / trait treatments) ----------
+
+        private static readonly string[] ElectiveRecipeNames =
+        {
+                "PS_IncreaseBeautyBasic", "PS_IncreaseBeautyMid", "PS_IncreaseBeautyAdv",
+                "PS_Recipes_Surgery_ImmunityBoost", "PS_Recipes_Surgery_Laryngoplasty"
+        };
+
+        private static List<RecipeDef> electiveRecipes;
+
+        private static bool IsWorkerNamed(System.Type type, string fullName)
+        {
+                for (; type != null; type = type.BaseType)
+                        if (type.FullName == fullName) return true;
+                return false;
+        }
+
+        // Recipes selectable as "default surgeries" next to the treatments: Increase Beauty (3 tiers), Boost Immunity
+        // and Laryngoplasty. They are applied as they are (the worker's GetPartsToApplyOn on the arriving pawn):
+        // defaults never prepare a trait. Found by defName and checked by worker type name. Resolved once; empty
+        // without the mod. Decrease Beauty, Make* and body-type recipes are not listed.
+        public static List<RecipeDef> ElectiveRecipes
+        {
+                get
+                {
+                        if (electiveRecipes != null) return electiveRecipes;
+                        var list = new List<RecipeDef>();
+                        if (SupportedMods.IsActive(SupportedMods.PlasteelSurgery))
+                        {
+                                foreach (var name in ElectiveRecipeNames)
+                                {
+                                        var def = DefDatabase<RecipeDef>.GetNamedSilentFail(name);
+                                        if (def == null) continue;
+                                        var type = def.workerClass;
+                                        if (IsBeautyWorker(type) || IsLaryngoplastyWorker(type) || IsWorkerNamed(type, "PlasteelSurgery.PS_Recipes_Surgery_ImmunityBoost"))
+                                                list.Add(def);
+                                }
+                        }
+                        electiveRecipes = list;
+                        return list;
+                }
+        }
+
+        private static bool labelsBroken;
+
+        private static string DegreeName(TraitDef def, int degree)
+        {
+                if (degree == 0) return "HospitalDefaultSurgeryNormal".Translate();
+                var data = def?.degreeDatas?.FirstOrDefault(d => d.degree == degree);
+                return data == null ? degree.ToString() : data.label.CapitalizeFirst();
+        }
+
+        private static string FromTo(TraitDef def, int from, int to)
+        {
+                return "HospitalDefaultSurgeryFromTo".Translate(DegreeName(def, from), DegreeName(def, to));
+        }
+
+        // Label for the Default surgeries list: the three Increase Beauty recipes share one vanilla label, so each
+        // shows the Beauty degrees it changes (from AllowedDegrees() and GetChange() of the worker). Boost Immunity
+        // and Laryngoplasty keep the recipe's own label (one operation each). Names come from the traits' degree labels. Null: no custom
+        // label (other recipes, mod absent, or an API difference: one info line, then off).
+        public static string DefaultSurgeryLabel(RecipeDef recipe)
+        {
+                if (labelsBroken || recipe == null || !ElectiveRecipes.Contains(recipe)) return null;
+                try
+                {
+                        if (IsBeautyWorker(recipe.workerClass))
+                        {
+                                var beauty = BeautyDef();
+                                var worker = recipe.Worker;
+                                var type = worker.GetType();
+                                var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                                var allowed = type.GetMethod("AllowedDegrees", flags)?.Invoke(worker, null) as List<int> ?? throw new MissingMethodException(type.FullName, "AllowedDegrees");
+                                var changeMethod = type.GetMethod("GetChange", flags) ?? throw new MissingMethodException(type.FullName, "GetChange");
+                                int change = (int)changeMethod.Invoke(worker, null);
+                                var pairs = allowed.Select(d => FromTo(beauty, d, d + change));
+                                return "HospitalDefaultSurgeryBeauty".Translate(string.Join(", ", pairs));
+                        }
+                }
+                catch (Exception e)
+                {
+                        labelsBroken = true;
+                        Log.Message("[Hospital] Plasteel Surgery custom labels for default surgeries are off (API differs: " + e.GetType().Name + ")");
+                }
+                return null;
+        }
+
         // ---------- Beauty surgeries (BaseAlterBeauty and subclasses) ----------
 
         private static bool beautyBroken;

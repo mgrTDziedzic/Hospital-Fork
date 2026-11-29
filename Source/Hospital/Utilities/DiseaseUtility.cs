@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Hospital.Billing;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -142,7 +143,7 @@ public class DiseaseUtility
             }
         }
 
-        patientData.Bill = 10;//Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f) * 2;
+        BillingRulesets.ApplyBaseFee(pawn, patientData);
         patientData.Diagnosis = hediff.Label;
         patientData.BackstoryDisease = hediff.def.defName; // for the generated backstory
         patientData.Cure = "CureDisease".Translate();
@@ -165,7 +166,7 @@ public class DiseaseUtility
                 // check if the disease actually made the patient sick - otherwise we have to try again
                 if (pawn.health.HasHediffsNeedingTend() || HealthAIUtility.ShouldSeekMedicalRest(pawn))
                 {
-                    patientData.Bill = 10;//Medicine.GetMedicineCountToFullyHeal(pawn) * ((int)pawn.playerSettings.medCare * 15.0f) * 2;
+                    BillingRulesets.ApplyBaseFee(pawn, patientData);
                     patientData.Diagnosis = hediff.Label;
                     patientData.BackstoryDisease = hediff.def.defName; // for the generated backstory
                     patientData.Cure = "CureDisease".Translate();

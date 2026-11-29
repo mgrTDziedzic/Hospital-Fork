@@ -21,6 +21,12 @@ Lets you choose which drugs patients receive while in your care.
 - A patient gets the drugs of every list that applies to them.
 - Only drugs marked **Scheduled** in the policy are given. Doctors administer them as
   medical bills, following the policy's frequency and mood/joy limits.
+- **Extra conditions per drug.** In the drug policy manager, a small button next to the name of a
+  drug marked **Scheduled** opens three sliders: **Minimum pain**, **Minimum disease severity** and
+  **Minimum disease lead over immunity** (severity minus immunity). The drug is given only when the
+  value is at or above the setting. 0% (the default) means no requirement. The disease settings
+  only look at diseases the pawn is not yet immune to; without such a disease they are not met.
+  The conditions also apply to colonists who use the policy.
 - **Include teetotalers** – per list, whether teetotaler patients also get those drugs.
 - Drugs are billed to the patient like other treatment. Billing for drugs comes from the original
   Hospital; what is new is that the drugs are given automatically.
@@ -67,15 +73,36 @@ variants" (default on) hides them from the build menu. The default 1x1 spot is a
 already placed keep working when the setting is off.
 
 ### Patient backstories (optional)
-Wounded and sick patients arrive with a short generated story of how they got hurt or ill, e.g.
+Wounded, sick and surgery patients arrive with a short generated story of how they got hurt or ill, or why they need the operation, e.g.
 "Name was settling an argument about practicing dice with pistols when the thicket turned out to be
 steeper than it looked, and the result was nasty injuries." or "Name caught gut worms while sharing
 a spoon with the owl on a bet with the archaeologist."
-The story matches the kind of wound or disease (modded diseases are named too) and can mention the
+Surgery patients get a story that fits the operated body part, e.g. a liver transplant after
+a night of moonshine, or a bionic arm after arm wrestling a muffalo.
+The story matches the kind of wound, disease or operation (modded diseases are named too) and can mention the
 patient's faction or title. It appears in the arrival letter and as a tooltip in the Hospital tab
-and the patient's Bio tab. When a wounded or sick patient leaves, the message adds a line that refers back
-to the story. Surgery and mass casualty patients get none. The mod setting "Show patient backstories"
+and the patient's Bio tab. When a patient with a story leaves, the message adds a line that refers back
+to the story. Mass casualty patients get none. The mod setting "Show patient backstories"
 (default on) hides them.
+
+### Default surgeries
+Lets you choose surgeries that every arriving patient gets automatically, whatever they came for.
+
+- **Hospital policies → Default surgeries** lists the surgeries you can choose. Tick the ones
+  you want (default: none). The list has:
+  - treatments that remove a condition, e.g. excising a carcinoma;
+  - with **Reconstructive Surgery**: its scar, malunion, face, organ scarring and nose surgeries;
+  - with **Plasteel Surgery**: Increase Beauty (three tiers, labelled with the Beauty change each
+    one makes, e.g. "Ugly → Normal"), Boost Immunity and Laryngoplasty.
+- When a patient arrives (including mass casualty patients), they get a bill for each ticked
+  surgery that applies to them:
+  - the patient already has the condition or trait (e.g. a scar, or Annoying voice for
+    Laryngoplasty). Nothing is changed on the patient to make a surgery fit;
+  - a colonist can do the surgery and its research is done;
+  - the materials are in stock, counting the bills already queued for patients.
+- The bills come after the drug bills and before the patient's own surgery. They are billed like
+  any other surgery, and a failed one counts as a failed surgery.
+- No default surgery is added once a patient has 10 bills, so there is room left for drug bills.
 
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
