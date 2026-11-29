@@ -830,6 +830,15 @@ namespace HospitalTests
             return hediff;
         }
 
+        private static ushort UnusedHediffShortHash()
+        {
+            var used = new HashSet<ushort>();
+            foreach (var d in DefDatabase<HediffDef>.AllDefsListForReading) used.Add(d.shortHash);
+            ushort hash = 65000;
+            while (used.Contains(hash)) hash--;
+            return hash;
+        }
+
         // Stands in for an unknown modded infection: Immunizable comp with immunity gain, not in any vanilla list.
         private static Hediff AddSyntheticInfection(Rig rig)
         {
@@ -839,6 +848,9 @@ namespace HospitalTests
                 label = "test infection",
                 hediffClass = typeof(HediffWithComps),
                 lethalSeverity = 1f,
+                // Performance Optimizer caches HediffDef.PossibleToDevelopImmunityNaturally by shortHash; an unregistered def
+                // has shortHash 0 and would read another def's cached result. Use a hash no registered def has.
+                shortHash = UnusedHediffShortHash(),
                 comps = new List<HediffCompProperties>
                 {
                     new HediffCompProperties_Immunizable { immunityPerDaySick = 0.5f, severityPerDayNotImmune = 0.2f }
@@ -847,6 +859,11 @@ namespace HospitalTests
             var hediff = HediffMaker.MakeHediff(def, rig.Pawn);
             hediff.Severity = 0.5f;
             rig.Pawn.health.AddHediff(hediff);
+            Assert.True(rig.Pawn.health.hediffSet.hediffs.Contains(hediff), "precondition: synthetic infection is in the hediff set");
+            var comp = hediff.TryGetComp<HediffComp_Immunizable>();
+            Assert.NotNull(comp, "precondition: synthetic infection has the Immunizable comp");
+            Assert.True(def.PossibleToDevelopImmunityNaturally(), "precondition: PossibleToDevelopImmunityNaturally (shortHash " + def.shortHash + ")");
+            Assert.False(comp.FullyImmune, "precondition: not fully immune");
             return hediff;
         }
 
