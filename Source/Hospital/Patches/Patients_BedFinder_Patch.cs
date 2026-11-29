@@ -83,8 +83,7 @@ public class Patients_BedFinder_Patch
         if (SurgeryUtility.HasRealSurgeryBills(patient)) return PatientBedNeed.Surgery;
         foreach (var hediff in patient.health.hediffSet.hediffs)
         {
-            var immunizable = hediff.TryGetComp<HediffComp_Immunizable>();
-            if (immunizable != null && !immunizable.FullyImmune) return PatientBedNeed.Immunity;
+            if (DrugUtility.IsActiveInfection(hediff)) return PatientBedNeed.Immunity;
         }
         return PatientBedNeed.Tend;
     }
