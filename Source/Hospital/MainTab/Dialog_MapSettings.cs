@@ -106,7 +106,8 @@ namespace Hospital.MainTab
                     DefaultSurgeryUtility.CandidateDefaultSurgeries(),
                     d => hospital.IsDefaultSurgery((RecipeDef)d),
                     (d, isDefault) => hospital.SetDefaultSurgery((RecipeDef)d, isDefault),
-                    "HospitalDefaultSurgeriesHint".Translate()));
+                    "HospitalDefaultSurgeriesHint".Translate(),
+                    d => Compat.PlasteelCompat.DefaultSurgeryLabel((RecipeDef)d)));
             }
             rect.y += 38f;
 

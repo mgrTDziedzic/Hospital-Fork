@@ -19,22 +19,23 @@ namespace Hospital.MainTab
         private readonly Func<Def, bool> isBlacklisted;
         private readonly Action<Def, bool> setBlacklisted;
         private readonly string hint;
+        private readonly Dictionary<Def, string> labels = new Dictionary<Def, string>();
 
         private readonly QuickSearchWidget searchWidget = new QuickSearchWidget();
         private Vector2 scrollPosition = Vector2.zero;
 
         private const float RowHeight = 28f;
 
-        public Dialog_Blacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted, string hint = null)
+        public Dialog_Blacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted, string hint = null, Func<Def, string> labelFn = null)
         {
             this.hint = hint ?? (string)"BlacklistHint".Translate();
             this.title = title;
             this.isBlacklisted = isBlacklisted;
             this.setBlacklisted = setBlacklisted;
-            this.candidates = candidates
-                .Where(d => d != null)
-                .OrderBy(d => d.LabelCap.RawText)
-                .ToList();
+            // Optional custom label per def (null = the def's own label); the list is sorted by the shown label.
+            foreach (var d in candidates)
+                if (d != null) labels[d] = labelFn?.Invoke(d) ?? d.LabelCap.RawText;
+            this.candidates = labels.Keys.OrderBy(d => labels[d]).ToList();
 
             forcePause = true;
             doCloseX = true;
@@ -43,7 +44,7 @@ namespace Hospital.MainTab
             absorbInputAroundWindow = true;
         }
 
-        public override Vector2 InitialSize => new Vector2(500f, 700f);
+        public override Vector2 InitialSize => new Vector2(labels.Values.Any(l => l.Length > 45) ? 700f : 500f, 700f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -66,7 +67,7 @@ namespace Hospital.MainTab
             float listBottom = inRect.height - (CloseButSize.y + 10f);
             Rect outRect = new Rect(0f, y, inRect.width, listBottom - y);
 
-            List<Def> visible = candidates.Where(d => searchWidget.filter.Matches(d.LabelCap)).ToList();
+            List<Def> visible = candidates.Where(d => searchWidget.filter.Matches(labels[d])).ToList();
             Rect viewRect = new Rect(0f, 0f, outRect.width - 16f, visible.Count * RowHeight);
 
             Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect);
@@ -80,7 +81,7 @@ namespace Hospital.MainTab
 
                 bool wasBlacklisted = isBlacklisted(def);
                 bool nowBlacklisted = wasBlacklisted;
-                Widgets.CheckboxLabeled(row.ContractedBy(2f), def.LabelCap, ref nowBlacklisted);
+                Widgets.CheckboxLabeled(row.ContractedBy(2f), labels[def], ref nowBlacklisted);
                 if (nowBlacklisted != wasBlacklisted)
                 {
                     setBlacklisted(def, nowBlacklisted);

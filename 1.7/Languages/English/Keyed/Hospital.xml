@@ -35,8 +35,11 @@
     <!-- default surgeries -->
     <HospitalDefaultSurgeries>Default surgeries ({0})</HospitalDefaultSurgeries>
     <HospitalDefaultSurgeriesTitle>Default surgeries</HospitalDefaultSurgeriesTitle>
-    <HospitalDefaultSurgeriesHint>Checked treatments are added as bills to arriving patients.</HospitalDefaultSurgeriesHint>
-    <HospitalDefaultSurgeriesTooltip>Treatments added to every arriving patient the surgery applies to, after any drug bills and before the patient's main surgery. A bill is added only when the patient has the condition and a colonist can do the surgery with the ingredients in stock. They are billed like any other surgery, and a failed one counts like any failed surgery.</HospitalDefaultSurgeriesTooltip>
+    <HospitalDefaultSurgeriesHint>Checked surgeries are added as bills to arriving patients. The list holds treatments and, with Plasteel Surgery, a few elective surgeries (Increase Beauty, Boost Immunity, Laryngoplasty). Elective ones use the colony's materials (for example plasteel).</HospitalDefaultSurgeriesHint>
+    <HospitalDefaultSurgeryNormal>Normal</HospitalDefaultSurgeryNormal>
+    <HospitalDefaultSurgeryFromTo>{0} → {1}</HospitalDefaultSurgeryFromTo>
+    <HospitalDefaultSurgeryBeauty>Increase beauty: {0}</HospitalDefaultSurgeryBeauty>
+    <HospitalDefaultSurgeriesTooltip>Treatments added to every arriving patient the surgery applies to, after any drug bills and before the patient's main surgery. A bill is added only when the patient has the condition and a colonist can do the surgery with the ingredients in stock. The list also has supported elective surgeries (for example Increase Beauty from Plasteel Surgery); they are added only when the patient's current traits fit, nothing is prepared, and they use the colony's materials (for example plasteel) if enough are in stock. They are billed like any other surgery, and a failed one counts like any failed surgery.</HospitalDefaultSurgeriesTooltip>
     <!-- patient drug policies -->
     <HospitalDrugPolicies>Patient drug policies</HospitalDrugPolicies>
     <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency, mood, joy, pain and disease limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
