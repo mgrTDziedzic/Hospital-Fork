@@ -91,6 +91,19 @@ to the story. Mass casualty patients get none. The mod setting "Show patient bac
 - Change it only when there are no patients in the hospital; a change applies at once to
   all patients.
 
+### Default surgeries
+- **Hospital policies → Default surgeries** is a list of treatments (surgeries that remove a
+  condition, for example excising a carcinoma, plus the scar surgeries of Reconstructive Surgery
+  when it is installed). Tick the ones you want.
+- Every patient that arrives gets a bill for each ticked surgery that applies to them: the
+  patient has the condition, a colonist can do the surgery and the ingredients are in stock.
+  Nothing is added when the surgery does not apply.
+- The bills are listed after the drug bills and before the patient's main surgery.
+  They are billed like any other surgery, and a failed one counts like any failed surgery.
+- Bills are added when the patient arrives, including patients of mass casualty events.
+  Per patient, at most 3 bills of the same surgery are added.
+- Default: empty list.
+
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
 added again.

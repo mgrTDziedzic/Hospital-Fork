@@ -67,6 +67,19 @@ What's supported:
 
 Support suggested by: Pasaway
 
+### Reconstructive Surgery
+
+**Scars, mended.** Adds surgeries that remove old scars, repair organ scarring and reconstruct
+a nose or face.
+
+What's supported:
+- Its scar surgeries (revise scar, reconstructive graft, correct malunion, reconstruct face,
+  repair organ scarring, reconstruct nose) can be ticked under Hospital policies → Default
+  surgeries. Every arriving patient with a matching scar then gets that surgery as a bill.
+- Its "plan full reconstruction" planner is never given to patients as a surgery.
+
+Author: lemonade
+
 ### Multi-Doctor Surgery
 
 **Real surgical teams.** Big operations deserve more than one pair of hands. Put together
