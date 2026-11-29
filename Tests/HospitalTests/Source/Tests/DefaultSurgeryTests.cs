@@ -171,10 +171,10 @@ namespace HospitalTests
             Assert.Equal(0, pawn.health.surgeryBills.Count, "no bill on the pawn");
         }
 
-        // Given: Excise is a default; (a) the pawn already has the same Excise bill on the same part (the main cure); (b) a pawn has Carcinoma on four parts.
-        // When:  default surgeries are added (twice for b).
-        // Then:  (a) no duplicate bill; (b) exactly 3 Excise bills in total (cap per recipe); the second call adds nothing.
-        [HospitalTest("DefSurg4: no duplicate of the main cure bill; at most 3 bills per recipe")]
+        // Given: Excise is a default; (a) the pawn already has the same Excise bill on the same part (the main cure); (b) a pawn has Carcinoma on four parts; (c) the same with 8 other bills already on the pawn.
+        // When:  default surgeries are added (twice for b and c).
+        // Then:  (a) no duplicate bill; (b) 4 Excise bills (no cap per recipe), the second call adds nothing; (c) 2 bills are added, the total is exactly MaxTotalBillsForDefaults (10), the second call adds nothing.
+        [HospitalTest("DefSurg4: no duplicate of the main cure bill; defaults stop at 10 bills in total")]
         public static void NoDuplicateAndCap(TestContext ctx)
         {
             var recipe = Excise();
@@ -187,12 +187,23 @@ namespace HospitalTests
             Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(cured, null, hospital), "bills added next to the main cure");
             Assert.Equal(1, cured.health.surgeryBills.Count, "still one bill");
 
+            var partDefs = new[] { BodyPartDefOf.Torso, DefDatabase<BodyPartDef>.GetNamed("Liver"), DefDatabase<BodyPartDef>.GetNamed("Stomach"), BodyPartDefOf.Heart };
             var many = Patient(ctx);
-            foreach (var def in new[] { BodyPartDefOf.Torso, DefDatabase<BodyPartDef>.GetNamed("Liver"), DefDatabase<BodyPartDef>.GetNamed("Stomach"), BodyPartDefOf.Heart }) AddCarcinoma(many, def);
-            Assert.Equal(DefaultSurgeryUtility.MaxBillsPerRecipe, DefaultSurgeryUtility.AddDefaultSurgeries(many, null, hospital), "bills added");
-            Assert.Equal(3, many.health.surgeryBills.Count, "3 bills");
+            foreach (var def in partDefs) AddCarcinoma(many, def);
+            Assert.Equal(4, DefaultSurgeryUtility.AddDefaultSurgeries(many, null, hospital), "bills added (no cap per recipe)");
+            Assert.Equal(4, many.health.surgeryBills.Count, "4 bills");
             Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(many, null, hospital), "second call adds nothing");
-            Assert.Equal(3, many.health.surgeryBills.Count, "still 3 bills");
+            Assert.Equal(4, many.health.surgeryBills.Count, "still 4 bills");
+
+            // Excise offers only a few parts, so fill the stack with other bills to reach the total cap.
+            var filler = DefDatabase<RecipeDef>.AllDefs.First(r => r != recipe && r.IsSurgery);
+            var full = Patient(ctx);
+            for (int i = 0; i < DefaultSurgeryUtility.MaxTotalBillsForDefaults - 2; i++) SurgeryUtility.CreatePatientBill(full, filler, null);
+            foreach (var def in partDefs) AddCarcinoma(full, def);
+            Assert.Equal(2, DefaultSurgeryUtility.AddDefaultSurgeries(full, null, hospital), "bills added up to the total cap");
+            Assert.Equal(DefaultSurgeryUtility.MaxTotalBillsForDefaults, full.health.surgeryBills.Count, "total is the cap");
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(full, null, hospital), "second call adds nothing");
+            Assert.Equal(DefaultSurgeryUtility.MaxTotalBillsForDefaults, full.health.surgeryBills.Count, "still the cap");
         }
 
         // Given: the candidate list of default surgeries.

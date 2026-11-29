@@ -11,7 +11,10 @@ namespace Hospital.Utilities;
 // Nothing is prepared on the patient. The bills sit behind the "Administer drug" bills and before the main surgery.
 public static class DefaultSurgeryUtility
 {
-        public const int MaxBillsPerRecipe = 3;
+        // Default surgeries are added only while the patient has fewer than this many bills. Vanilla's bill stack holds
+        // 15 (BillStack.MaxCount); the rest stays free for "Administer drug" bills (DrugUtility.ScheduleFor also stops at
+        // MaxCount and re-queues drugs as slots free up). The count includes the main surgery and bills already there.
+        public const int MaxTotalBillsForDefaults = 10;
 
         // Treatments the player can choose from: surgeries that remove a bad hediff, plus the treatments other
         // mods register (Reconstructive Surgery scar recipes). Never installs, recipes that add hediffs or
@@ -69,14 +72,12 @@ public static class DefaultSurgeryUtility
                         }
                         else if (recipe.Worker.AvailableOnNow(pawn)) parts.Add(null);
 
-                        int forRecipe = stack.Bills.Count(b => b.recipe == recipe); // cap counts bills already there (e.g. the main cure)
                         foreach (var part in parts)
                         {
-                                if (forRecipe >= MaxBillsPerRecipe || stack.Count >= BillStack.MaxCount) break;
+                                if (stack.Count >= MaxTotalBillsForDefaults) break;
                                 if (HasBill(pawn, recipe, part)) continue;
                                 var bill = SurgeryUtility.CreatePatientBill(pawn, recipe, part);
                                 SurgeryUtility.MoveAfterAdministerBills(pawn, bill, added);
-                                forRecipe++;
                                 added++;
                                 if (Prefs.DevMode) Log.Message("[Hospital] default surgery " + recipe.defName + " on " + (part?.Label ?? "whole body") + " for " + pawn.LabelShort);
                         }

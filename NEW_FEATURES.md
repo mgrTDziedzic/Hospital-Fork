@@ -101,7 +101,7 @@ to the story. Mass casualty patients get none. The mod setting "Show patient bac
 - The bills are listed after the drug bills and before the patient's main surgery.
   They are billed like any other surgery, and a failed one counts like any failed surgery.
 - Bills are added when the patient arrives, including patients of mass casualty events.
-  Per patient, at most 3 bills of the same surgery are added.
+  No default surgery is added once the patient has 10 bills in total (the main surgery and existing bills count). The remaining slots stay free for the "Administer drug" bills.
 - Default: empty list.
 
 ### Failed surgery
