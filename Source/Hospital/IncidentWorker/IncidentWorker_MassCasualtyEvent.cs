@@ -150,6 +150,7 @@ namespace Hospital
             // mods' patches that dereference pawn.Map (sound makers, FleckMaker, CompPostPostAdd, ...).
             GenSpawn.Spawn(pawn, loc, map);
             PatientUtility.DamagePawn(pawn, data, hospital, type);
+            DefaultSurgeryUtility.TryAddDefaultSurgeries(pawn, data, hospital);
 
             // Now scoop the (already damaged) pawn back into a drop pod for the arrival animation.
             if (pawn.Spawned) pawn.DeSpawn();

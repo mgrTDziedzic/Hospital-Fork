@@ -24,6 +24,17 @@ public class SurgeryUtility
                 return bill;
         }
 
+        // Moves a bill behind the leading "Administer drug" bills (drugs are given before surgery), plus
+        // `skip` bills already placed there (so bills added in one go keep their order).
+        public static void MoveAfterAdministerBills(Pawn pawn, Bill bill, int skip = 0)
+        {
+                var bills = pawn.health.surgeryBills.Bills;
+                if (!bills.Remove(bill)) return;
+                int index = 0;
+                while (index < bills.Count && DrugUtility.IsAdministerBill(bills[index])) index++;
+                bills.Insert(System.Math.Min(index + skip, bills.Count), bill);
+        }
+
         // Bills on the pawn that are real treatment; automatic "Administer drug" bills do not count
         // (they must not keep a patient in bed or move them to a surgery bed).
         public static bool HasRealSurgeryBills(Pawn pawn)
@@ -93,7 +104,7 @@ public class SurgeryUtility
 
         // Name-based exclusions shared by the blacklist picker and the random assignment: generic vanilla words
         // plus other mods' surgeries (android parts, Genetic Rim implants; exact prefixes, see ModDefFilters).
-        private static bool IsAssignableByName(RecipeDef recipe)
+        public static bool IsAssignableByName(RecipeDef recipe)
         {
                 var name = recipe.defName.ToLower();
                 return !name.Contains("abasia")

@@ -14,6 +14,7 @@ public static class SupportedMods
         public const string MedPod = "MedPod";
         public const string EnemySelfPreservation = "EnemySelfPreservation";
         public const string IVDrugInfuser = "IVDrugInfuser";
+        public const string ReconstructiveSurgery = "ReconstructiveSurgery";
 
         private class Entry
         {
@@ -28,6 +29,7 @@ public static class SupportedMods
                 { MedPod, new Entry { Name = "MedPod", Ids = new[] { "sumghai.Medpod" } } },
                 { EnemySelfPreservation, new Entry { Name = "Enemy Self Preservation", Ids = new[] { "Mlie.EnemySelfPreservation" } } },
                 { IVDrugInfuser, new Entry { Name = "IV Drug Infuser", Ids = new[] { "akaster.ivdruginfuser" } } },
+                { ReconstructiveSurgery, new Entry { Name = "Reconstructive Surgery", Ids = new[] { "pineapplelemonade67.reconstructivesurgery" } } },
         };
 
         private static readonly Dictionary<string, string> Detected = new Dictionary<string, string>();

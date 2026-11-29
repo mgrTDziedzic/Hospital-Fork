@@ -24,7 +24,7 @@ namespace Hospital.MainTab
             absorbInputAroundWindow = true;
         }
 
-        public override Vector2 InitialSize => new Vector2(450f, 840f);
+        public override Vector2 InitialSize => new Vector2(450f, 880f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -96,6 +96,19 @@ namespace Hospital.MainTab
             DoDrugRow(inRect.width, ref rect, DrugList.Infection, "HospitalDrugListInfection");
             DoDrugRow(inRect.width, ref rect, DrugList.Surgery, "HospitalDrugListSurgery");
             DoDrugRow(inRect.width, ref rect, DrugList.Scars, "HospitalDrugListScars");
+
+            // Default surgeries: bills added to every arriving patient the surgery applies to.
+            TooltipHandler.TipRegion(new Rect(0f, rect.y, inRect.width, 30f), "HospitalDefaultSurgeriesTooltip".Translate());
+            if (Widgets.ButtonText(new Rect(0f, rect.y, inRect.width, 30f),
+                    "HospitalDefaultSurgeries".Translate(hospital.DefaultSurgeries.Count)))
+            {
+                Find.WindowStack.Add(new Dialog_Blacklist("HospitalDefaultSurgeriesTitle".Translate(),
+                    DefaultSurgeryUtility.CandidateDefaultSurgeries(),
+                    d => hospital.IsDefaultSurgery((RecipeDef)d),
+                    (d, isDefault) => hospital.SetDefaultSurgery((RecipeDef)d, isDefault),
+                    "HospitalDefaultSurgeriesHint".Translate()));
+            }
+            rect.y += 38f;
 
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.
             Widgets.Label(new Rect(0f, rect.y, inRect.width, 24f), "Blacklists".Translate());

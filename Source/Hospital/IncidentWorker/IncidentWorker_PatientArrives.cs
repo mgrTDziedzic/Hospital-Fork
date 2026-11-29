@@ -116,6 +116,7 @@ namespace Hospital
         {
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
             PatientData data = IncidentHelper.PrepareAndInjure(map, hospital, pawn, loc, spec, out _);
+            DefaultSurgeryUtility.TryAddDefaultSurgeries(pawn, data, hospital);
 
             // Now scoop the (already damaged) pawn back into a drop pod for the arrival animation.
             if (pawn.Spawned) pawn.DeSpawn();

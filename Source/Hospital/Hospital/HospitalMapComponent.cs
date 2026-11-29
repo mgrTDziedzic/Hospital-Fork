@@ -42,6 +42,9 @@ namespace Hospital
         // Mass casualty events ignore dangers on the map (manhunters etc.) unless this is switched off.
         public bool MceAcceptDanger = true;
         
+        // Surgeries added as bills to every arriving patient the surgery applies to (Hospital Policies > Default surgeries).
+        public List<RecipeDef> DefaultSurgeries = new List<RecipeDef>();
+
         public HospitalMapComponent(Map map) : base(map)
         {
             Patients = new Dictionary<Pawn, PatientData>();
@@ -77,6 +80,7 @@ namespace Hospital
             Scribe_Collections.Look(ref refusedOperations, "refusedOperations");
             Scribe_Collections.Look(ref refusedDiseases, "refusedDiseases");
             Scribe_Collections.Look(ref refusedFactions, "refusedFactions");
+            Scribe_Collections.Look(ref DefaultSurgeries, "defaultSurgeries", LookMode.Def);
             Scribe_Values.Look(ref openForBusiness, "openForBusiness", false);
             // logNullErrors: false - a reference to a destroyed pawn is always saved as null, so a
             // patient that was lost without being removed (see RemoveLostPatients) used to log
@@ -130,6 +134,8 @@ namespace Hospital
             refusedOperations ??= new List<RecipeDef>();
             refusedDiseases ??= new List<HediffDef>();
             refusedFactions ??= new List<FactionDef>();
+            DefaultSurgeries ??= new List<RecipeDef>();
+            DefaultSurgeries.RemoveAll(r => r == null); // recipes of a removed mod load as null
         }
 
         public override void MapComponentTick()
@@ -606,6 +612,19 @@ namespace Hospital
         {
             if (refused) { if (!refusedOperations.Contains(recipe)) refusedOperations.Add(recipe); }
             else refusedOperations.Remove(recipe);
+        }
+
+        public bool IsDefaultSurgery(RecipeDef recipe)
+        {
+            return DefaultSurgeries.Contains(recipe);
+        }
+
+        // Toggle used by the "Default surgeries" dialog (registered as a Multiplayer sync method).
+        public void SetDefaultSurgery(RecipeDef recipe, bool isDefault)
+        {
+            if (recipe == null) return;
+            if (isDefault) { if (!DefaultSurgeries.Contains(recipe)) DefaultSurgeries.Add(recipe); }
+            else DefaultSurgeries.Remove(recipe);
         }
 
         public void SetRefusedDisease(HediffDef disease, bool refused)

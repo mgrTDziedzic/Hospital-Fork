@@ -18,14 +18,16 @@ namespace Hospital.MainTab
         private readonly List<Def> candidates;
         private readonly Func<Def, bool> isBlacklisted;
         private readonly Action<Def, bool> setBlacklisted;
+        private readonly string hint;
 
         private readonly QuickSearchWidget searchWidget = new QuickSearchWidget();
         private Vector2 scrollPosition = Vector2.zero;
 
         private const float RowHeight = 28f;
 
-        public Dialog_Blacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted)
+        public Dialog_Blacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted, string hint = null)
         {
+            this.hint = hint ?? (string)"BlacklistHint".Translate();
             this.title = title;
             this.isBlacklisted = isBlacklisted;
             this.setBlacklisted = setBlacklisted;
@@ -53,7 +55,7 @@ namespace Hospital.MainTab
             float y = titleHeight + 6f;
 
             // Hint
-            Widgets.Label(new Rect(0f, y, inRect.width, 22f), "BlacklistHint".Translate());
+            Widgets.Label(new Rect(0f, y, inRect.width, 22f), hint);
             y += 26f;
 
             // Search box
