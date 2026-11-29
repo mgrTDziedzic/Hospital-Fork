@@ -2,7 +2,7 @@
 
 Changes made in this fork ([mgrTDziedzic/Hospital-Fork](https://github.com/mgrTDziedzic/Hospital-Fork))
 relative to the original [Hospital](https://github.com/tomvd/Hospital) by Adamas (tomvd).
-Original code is Â© its author, licensed under GPLv3; modifications are Â© mgrTDziedzic, also GPLv3.
+Original code is © its author, licensed under GPLv3; modifications are © mgrTDziedzic, also GPLv3.
 
 ## 3.1.1
 - Alzheimer's, asthma, heart artery blockage and toxic buildup do not count as an active infection: the Infection drug list does not apply to a patient for that reason, the bed finder looks for a tend bed rather than an immunity bed, and the "minimum disease severity" and "minimum disease lead" drug conditions ignore these conditions (patients and colonists). The check is `DrugUtility.IsActiveInfection`: a hediff with the immunizable comp that `HediffDef.PossibleToDevelopImmunityNaturally()` accepts (immunity gain above 0) and the pawn is not yet fully immune to. It is used by `DrugUtility.HasUnfinishedInfection`, `DrugEntryConditions.Met` and `Patients_BedFinder_Patch.GetNeed`. Infections from other mods that gain immunity count without a mod-specific list.
@@ -65,7 +65,7 @@ Original code is Â© its author, licensed under GPLv3; modifications are Â© m
 ## 2026-11-19
 - Internal: `_PublisherPlus.xml` no longer excludes `LICENSE` (the GPL text now ships with Workshop uploads) and excludes `Tests`, the git/editor dotfiles (`.editorconfig`, `.gitattributes`, `.gitignore`) and itself.
 - Added copyright notices (original author and fork) to README, `About/About.xml` description and the assembly copyright attribute.
-- Added `LICENSES/MultiplayerAPI-LICENSE.txt`: MIT notice for the shipped `0MultiplayerAPI.dll` (RimWorld Multiplayer API, Â© 2018 Zetrith), linked from README.
+- Added `LICENSES/MultiplayerAPI-LICENSE.txt`: MIT notice for the shipped `0MultiplayerAPI.dll` (RimWorld Multiplayer API, © 2018 Zetrith), linked from README.
 - README: added a Credits section (original author, contributors to the original, settings helper code authors).
 - Internal: removed JetBrains IDE settings (`Source/Hospital/.idea/`) from the repository; the folder stays ignored via `.gitignore` (`.idea/`).
 - Plasteel Surgery: beauty surgeries (Increase Beauty Basic/Mid/Advanced, Decrease Beauty Basic/Mid, Make Beautiful/Hideous/Plain/Pretty/Ugly) now appear in normal play. Their worker only accepts a pawn whose current Beauty degree is in its `AllowedDegrees()`, so they are treated as prepared surgeries like Laryngoplasty: `SurgeryUtility.CanAssignAsIs` accepts a pawn that can be given an allowed degree (`PlasteelCompat.CanPrepareBeauty`; degree 0 means no Beauty trait; the degree must not conflict with the pawn's traits or be disallowed by backstory or pawn kind; gene-sourced Beauty traits are left alone), and `SurgeryUtility.AddSurgeryBill` replaces the Beauty trait with a random allowed degree before choosing the part (`PlasteelCompat.TryPrepareBeauty`); if the worker still offers no part the original trait is restored (`RestoreBeauty`) and the wounds fallback is used. `AllowedDegrees()` and the Beauty trait def are read by reflection / def name as Plasteel does. Pawns the worker already accepts are handled as before. The default blacklist is unchanged. If the API differs, one info line is logged and the preparation is off. Silent and unchanged without the mod.
