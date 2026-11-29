@@ -95,9 +95,15 @@ to the story. Mass casualty patients get none. The mod setting "Show patient bac
 - **Hospital policies → Default surgeries** is a list of treatments (surgeries that remove a
   condition, for example excising a carcinoma, plus the scar surgeries of Reconstructive Surgery
   when it is installed). Tick the ones you want.
+- With Plasteel Surgery installed, the list also has Increase Beauty (three tiers), Boost
+  Immunity and Laryngoplasty. They are added only when the patient's current traits already
+  fit (for example Laryngoplasty only with Annoying voice or Creepy breathing); the list shows which Beauty degrees each Increase Beauty tier changes; no trait is
+  changed to make them fit. They use the colony's materials (for example plasteel), and a
+  failed one counts like any failed surgery.
 - Every patient that arrives gets a bill for each ticked surgery that applies to them: the
   patient has the condition, a colonist can do the surgery and the ingredients are in stock.
-  Nothing is added when the surgery does not apply.
+  The stock must cover the bill together with the bills already queued on that patient and on
+  the other patients (an approximate count). Nothing is added when the surgery does not apply.
 - The bills are listed after the drug bills and before the patient's main surgery.
   They are billed like any other surgery, and a failed one counts like any failed surgery.
 - Bills are added when the patient arrives, including patients of mass casualty events.

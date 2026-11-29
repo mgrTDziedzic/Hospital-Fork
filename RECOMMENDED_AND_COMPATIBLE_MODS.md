@@ -28,6 +28,8 @@ What's supported:
 - Laryngoplasty patients arrive with Annoying voice or Creepy breathing.
 - Beauty surgery patients arrive with a Beauty trait the surgery accepts.
 - Boost immunity is never requested by Super-immune patients.
+- Increase Beauty, Boost Immunity and Laryngoplasty can be ticked as default surgeries
+  (Hospital policies); they are added only when the patient's traits already fit.
 - Feminize is requested only by women, Masculinize only by men.
 - Decrease Beauty and most body-type changes are blacklisted by default on new maps
   (you can turn them back on in the map settings).
