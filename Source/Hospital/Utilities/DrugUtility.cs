@@ -51,15 +51,27 @@ public static class DrugUtility
         return recipe.ingredients[0].filter?.AllowedThingDefs.FirstOrDefault();
     }
 
-    /// <summary>An immunizable hediff the pawn has not yet become fully immune to.</summary>
+    /// <summary>
+    /// An active infection: an immunizable hediff the pawn can build immunity to (vanilla's own check, also used by
+    /// medical rest) and is not yet fully immune to. Chronic conditions that use the same comp without immunity gain
+    /// (Alzheimer's, asthma, heart artery blockage, toxic buildup) are not infections.
+    /// </summary>
+    public static bool IsActiveInfection(Hediff hediff, out HediffComp_Immunizable immunizable)
+    {
+        immunizable = hediff?.TryGetComp<HediffComp_Immunizable>();
+        return immunizable != null && hediff.def.PossibleToDevelopImmunityNaturally() && !immunizable.FullyImmune;
+    }
+
+    public static bool IsActiveInfection(Hediff hediff) => IsActiveInfection(hediff, out _);
+
+    /// <summary>An active infection (see <see cref="IsActiveInfection(Hediff)"/>) the pawn has.</summary>
     public static bool HasUnfinishedInfection(Pawn pawn)
     {
         var hediffs = pawn?.health?.hediffSet?.hediffs;
         if (hediffs == null) return false;
         foreach (var hediff in hediffs)
         {
-            var immunizable = hediff.TryGetComp<HediffComp_Immunizable>();
-            if (immunizable != null && !immunizable.FullyImmune) return true;
+            if (IsActiveInfection(hediff)) return true;
         }
         return false;
     }

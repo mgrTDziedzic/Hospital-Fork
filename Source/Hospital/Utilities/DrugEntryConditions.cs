@@ -100,8 +100,7 @@ public static class DrugEntryConditions
             for (int i = 0; i < hediffs.Count && !(severityOk && leadOk); i++)
             {
                 var hediff = hediffs[i];
-                var immunizable = hediff.TryGetComp<HediffComp_Immunizable>();
-                if (immunizable == null || immunizable.FullyImmune) continue;
+                if (!DrugUtility.IsActiveInfection(hediff, out var immunizable)) continue;
                 float severity = NormalizedSeverity(hediff);
                 if (severity + Epsilon >= c.Severity) severityOk = true;
                 if (severity - immunizable.Immunity + Epsilon >= c.Lead) leadOk = true;

@@ -817,6 +817,110 @@ namespace HospitalTests
             Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "0% = no requirement, even with no disease");
         }
 
+        // ---------- KI6: chronic conditions that use the Immunizable comp are not infections ----------
+
+        private static Hediff AddHediffByName(Rig rig, string defName)
+        {
+            var def = DefDatabase<HediffDef>.GetNamedSilentFail(defName);
+            Assert.NotNull(def, "HediffDef " + defName + " not found");
+            var hediff = HediffMaker.MakeHediff(def, rig.Pawn);
+            hediff.Severity = 0.5f * (def.lethalSeverity > 0f ? def.lethalSeverity : 1f);
+            rig.Pawn.health.AddHediff(hediff);
+            Assert.NotNull(hediff.TryGetComp<HediffComp_Immunizable>(), "precondition: " + defName + " has the Immunizable comp");
+            return hediff;
+        }
+
+        // Stands in for an unknown modded infection: Immunizable comp with immunity gain, not in any vanilla list.
+        private static Hediff AddSyntheticInfection(Rig rig)
+        {
+            var def = new HediffDef
+            {
+                defName = "HospitalTestSyntheticInfection",
+                label = "test infection",
+                hediffClass = typeof(HediffWithComps),
+                lethalSeverity = 1f,
+                comps = new List<HediffCompProperties>
+                {
+                    new HediffCompProperties_Immunizable { immunityPerDaySick = 0.5f, severityPerDayNotImmune = 0.2f }
+                }
+            };
+            var hediff = HediffMaker.MakeHediff(def, rig.Pawn);
+            hediff.Severity = 0.5f;
+            rig.Pawn.health.AddHediff(hediff);
+            return hediff;
+        }
+
+        // Given: a patient with only a chronic condition (heart artery blockage, toxic buildup, asthma).
+        // When:  the Infection list is checked.
+        // Then:  it does not apply; with Flu it does.
+        [HospitalTest("Drugs23: chronic conditions with the Immunizable comp are not infections; Flu is")]
+        public static void ChronicConditionsAreNotInfections(TestContext ctx)
+        {
+            foreach (var name in new[] { "HeartArteryBlockage", "ToxicBuildup", "Asthma" })
+            {
+                var rig = HealthyPatient(ctx);
+                AddHediffByName(rig, name);
+                Assert.False(DrugUtility.HasUnfinishedInfection(rig.Pawn), name + " must not count as an infection");
+                Assert.False(DrugUtility.ListApplies(DrugList.Infection, rig.Pawn, rig.Data), "Infection list must not apply with only " + name);
+            }
+            var flu = HealthyPatient(ctx);
+            AddInfection(flu);
+            Assert.True(DrugUtility.ListApplies(DrugList.Infection, flu.Pawn, flu.Data), "Infection list must apply with Flu");
+        }
+
+        // Given: tea with Minimum disease severity 1%; a patient with only HeartArteryBlockage / ToxicBuildup, and one with Flu.
+        // Then:  not given with the chronic conditions only, given with Flu.
+        [HospitalTest("Drugs24: severity and lead conditions ignore chronic conditions, count Flu")]
+        public static void ConditionsIgnoreChronicConditions(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            int now = Find.TickManager.TicksGame;
+            foreach (var name in new[] { "HeartArteryBlockage", "ToxicBuildup" })
+            {
+                var rig = HealthyPatient(ctx);
+                AddHediffByName(rig, name);
+                var entry = Policy(ctx, tea)[tea];
+                DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.01f);
+                Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "severity condition with only " + name);
+                DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0f);
+                DrugEntryConditions.Set(entry, DrugConditionKind.Lead, 0.01f);
+                Assert.False(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, now), "lead condition with only " + name);
+            }
+            var flu = HealthyPatient(ctx);
+            AddInfection(flu);
+            var fluEntry = Policy(ctx, tea)[tea];
+            DrugEntryConditions.Set(fluEntry, DrugConditionKind.Severity, 0.01f);
+            Assert.True(DrugUtility.EntryDue(fluEntry, flu.Pawn, flu.Data, now), "severity condition with Flu");
+        }
+
+        // Given: a patient with only Asthma, and one with Flu.
+        // Then:  the bed need is Tend for asthma, Immunity for Flu.
+        [HospitalTest("Drugs25: bed need is Tend for a chronic condition, Immunity for an infection")]
+        public static void BedNeedIgnoresChronicConditions(TestContext ctx)
+        {
+            var asthma = HealthyPatient(ctx);
+            AddHediffByName(asthma, "Asthma");
+            Assert.Equal(PatientBedNeed.Tend, Patients_BedFinder_Patch.GetNeed(asthma.Pawn), "bed need with only asthma");
+            var flu = HealthyPatient(ctx);
+            AddInfection(flu);
+            Assert.Equal(PatientBedNeed.Immunity, Patients_BedFinder_Patch.GetNeed(flu.Pawn), "bed need with Flu");
+        }
+
+        // Given: a hediff def from no known mod with the Immunizable comp and immunityPerDaySick > 0.
+        // Then:  it counts as an infection (list, severity condition, bed need).
+        [HospitalTest("Drugs26: an unknown immunizable hediff with immunity gain counts as an infection")]
+        public static void UnknownInfectionCounts(TestContext ctx)
+        {
+            var tea = Drug(TeaDefName);
+            var rig = HealthyPatient(ctx);
+            AddSyntheticInfection(rig);
+            Assert.True(DrugUtility.ListApplies(DrugList.Infection, rig.Pawn, rig.Data), "Infection list with a synthetic infection");
+            var entry = Policy(ctx, tea)[tea];
+            DrugEntryConditions.Set(entry, DrugConditionKind.Severity, 0.01f);
+            Assert.True(DrugUtility.EntryDue(entry, rig.Pawn, rig.Data, Find.TickManager.TicksGame), "severity condition with a synthetic infection");
+            Assert.Equal(PatientBedNeed.Immunity, Patients_BedFinder_Patch.GetNeed(rig.Pawn), "bed need with a synthetic infection");
+        }
+
         // Given: an entry with all three conditions set (and one value that is not whole percent).
         // When:  saved and loaded through Scribe (ExposeData); then a zero entry is saved; then CopyFrom.
         // Then:  values survive (rounded to whole percents); zero values write no node; copy carries the values and a copy of a zero entry clears them.
