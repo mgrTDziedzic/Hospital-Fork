@@ -10,4 +10,8 @@ Found something that is not listed here? Please report it on
 
 ## Open
 
-None listed at the moment.
+- **Chronic conditions count as infections for drug policies.** Alzheimer's, asthma, heart artery
+  blockage and toxic buildup are treated like an infection that is still active. Patients with one of
+  them get the drugs from the Infection drug list for their whole stay. The "minimum disease
+  severity" and "minimum disease lead" drug conditions also count these conditions, for patients and
+  for colonists.
