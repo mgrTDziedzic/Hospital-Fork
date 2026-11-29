@@ -665,8 +665,10 @@ namespace HospitalTests
             VanillaCompatTests.ProtectGoodwill(ctx);
             var hospital = VanillaCompatTests.HospitalOf(ctx);
             var cands = Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer && !f.defeated && !f.def.hidden
-                && f.def.humanlikeFaction && !f.HostileTo(Faction.OfPlayer) && hospital.IsFactionAllowed(f.def)).Take(2).ToList();
-            Assert.True(cands.Count == 2, "precondition: need two non-hostile humanlike factions allowed by the hospital");
+                && f.def.humanlikeFaction && !f.HostileTo(Faction.OfPlayer) && hospital.IsFactionAllowed(f.def)
+                // A faction with a spawned pawn already on the map (visitor, trader in the save) would legitimately block its new enemy.
+                && !ctx.Map.mapPawns.AllPawnsSpawned.Any(p => p.Faction == f)).Take(2).ToList();
+            Assert.True(cands.Count == 2, "precondition: need two non-hostile humanlike factions allowed by the hospital that have no spawned pawns on the test map");
             var relA = cands[0].RelationWith(cands[1], true);
             var relB = cands[1].RelationWith(cands[0], true);
             var kindA = relA.kind; var kindB = relB.kind;
@@ -686,8 +688,17 @@ namespace HospitalTests
             pa.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
             pb.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
             var result = IncidentHelper.GetPotentialPatientFactions(ctx.Map, VanillaCompatTests.HospitalOf(ctx), out _);
-            Assert.True(result.Contains(a), "faction A was removed although only guests are on the map");
-            Assert.True(result.Contains(b), "faction B was removed although only guests are on the map");
+            // Diagnostics: the pawns on the map that make GetPotentialPatientFactions drop a faction (same filter as the production code).
+            string Why()
+            {
+                var rows = ctx.Map.mapPawns.AllPawnsSpawned
+                    .Where(p => !p.Dead && !p.IsPrisoner && !p.Downed && p.Faction != null && !p.InContainerEnclosed
+                        && (p.Faction.HostileTo(Faction.OfPlayer) || (p.HostFaction != Faction.OfPlayer && (p.Faction.HostileTo(a) || p.Faction.HostileTo(b)))))
+                    .Select(p => p.LabelShort + " (" + p.Faction.Name + ", host " + (p.HostFaction?.Name ?? "none") + ", hostileToPlayer " + p.Faction.HostileTo(Faction.OfPlayer) + ")");
+                return " [blockers: " + string.Join("; ", rows) + "]";
+            }
+            Assert.True(result.Contains(a), "faction A was removed although only guests are on the map" + Why());
+            Assert.True(result.Contains(b), "faction B was removed although only guests are on the map" + Why());
         }
 
         // Given: factions A and B are hostile to each other; a pawn of A (not a guest) is on the map.

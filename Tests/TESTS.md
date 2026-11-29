@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 174
+Total tests: 181
 
 ## AggressivePatientTests.cs
 
@@ -141,6 +141,18 @@ Total tests: 174
 | Death4 | `OptionOnHostileKillPenalty` | option on, a patient killed by a hostile pawn costs the death penalty | option on, a registered patient. | a hostile raider kills them. | the death penalty is applied (original behaviour). |  |
 | Death5 | `ResponsibleCheck` | PlayerResponsibleForDeath is true for null dinfo and player instigators only | DamageInfo with a player colonist, a hostile pawn, no instigator, and no DamageInfo at all. |  | PlayerResponsibleForDeath is true for null and the colonist, false for the hostile pawn and for no instigator. |  |
 
+## DefaultSurgeryTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| DefSurg1 | `AddedOnlyWhenApplicable` | a default surgery is added only to a patient that has the condition | ExciseCarcinoma is a default surgery; one pawn has Carcinoma, another is healthy. | default surgeries are added to both. | the pawn with Carcinoma gets one Excise bill on the carcinoma part; the healthy pawn gets none. |  |
+| DefSurg2 | `BillOrder` | default bills go behind Administer bills and before the main surgery; later drug bills stay in front | a wounded registered patient with an Administer bill (first) and a main surgery bill; Excise is a default; the patient has Carcinoma. | default surgeries are added; then a drug policy schedules another drug (DrugUtility.ScheduleFor). | order is [administer, default, main]; the new drug bill goes to the very front. |  |
+| DefSurg3 | `SkippedWithoutSkillOrIngredients` | a default surgery is skipped when no colonist has the skill or the ingredients are missing | Excise is a default and the pawn has Carcinoma, but nobody can do the surgery (skill requirement raised) or the ingredients are missing. | default surgeries are added. | no bill is added in either case. |  |
+| DefSurg4 | `NoDuplicateAndCap` | no duplicate of the main cure bill; at most 3 bills per recipe | Excise is a default; (a) the pawn already has the same Excise bill on the same part (the main cure); (b) a pawn has Carcinoma on four parts. | default surgeries are added (twice for b). | (a) no duplicate bill; (b) exactly 3 Excise bills in total (cap per recipe); the second call adds nothing. |  |
+| DefSurg5 | `CandidateList` | candidates are treatments only (no installs, Remove*, aggression cures, FullReconstruction) | the candidate list of default surgeries. | it is inspected. | it holds ExciseCarcinoma; it holds no install recipe, no "remove" recipe, no aggression cure, no recipe that adds a hediff, and never FullReconstruction. |  |
+| DefSurg6 | `ScribeRoundTrip` | the default list survives a Scribe round trip; null entries are dropped | a map component with two default surgeries, saved to a temp file with the Scribe and loaded back; then a null entry is put in the list. | EnsureValidSettings runs (as on load). | the saved list loads in the same order; a null entry is dropped; a missing list becomes an empty one. |  |
+| DefSurg7 | `ReconstructiveSurgeryScar` | Reconstructive Surgery - ReviseScar default gets a bill on a scarred part; FullReconstruction is never used | Reconstructive Surgery loaded; ReviseScar is a default; a pawn has a permanent Cut on the torso (an outside part). | default surgeries are added; the surgery filters are checked for FullReconstruction. | one ReviseScar bill is on the torso; ReviseScar is a candidate; FullReconstruction is neither a default candidate nor in the random surgery list. | mod ReconstructiveSurgery |
+
 ## DrugPolicyTests.cs
 
 | ID | Method | Description | Given | When | Then | Requires |
@@ -209,7 +221,7 @@ Total tests: 174
 | MP2 | `VanillaBedNotMedPod` | vanilla beds are not MedPod beds | vanilla beds (and a null def). |  | never treated as MedPods, with or without the mod. |  |
 | MP3 | `ThinkTreePatched` | the Patient duty think tree contains JobGiver_PatientGoToMedPod | MedPod active. |  | the Patient duty think tree holds MedPod's patient job giver (Patches/MedPod.xml applied through MayRequireAnyOf). | mod MedPod |
 | FLT1 | `FilterPrefixes` | ModDefFilters match exact prefixes (VREA_, GR_, VDE) and not look-alike names | synthetic defs. |  | exact prefixes match, similar names do not. |  |
-| FLT2 | `MergedSurgeryFilterNoRegression` | the merged surgery name filter still accepts every recipe the old filter accepted | every recipe of the loaded game. | the merged name predicate runs (IsBlacklistableSurgery). | nothing the old filter accepted is rejected now (the new filter may only accept more). |  |
+| FLT2 | `MergedSurgeryFilterNoRegression` | the merged surgery name filter still accepts every recipe the old filter accepted | every recipe of the loaded game. | the merged name predicate runs (IsBlacklistableSurgery). | nothing the old filter accepted is rejected now (the new filter may only accept more), except the intentional exclusions listed in the test. |  |
 
 ## MultiDoctorTests.cs
 

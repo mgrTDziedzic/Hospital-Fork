@@ -94,14 +94,16 @@ namespace HospitalTests
         }
 
         // Given: every recipe of the loaded game. When: the merged name predicate runs (IsBlacklistableSurgery).
-        // Then: nothing the old filter accepted is rejected now (the new filter may only accept more).
+        // Then: nothing the old filter accepted is rejected now (the new filter may only accept more), except the intentional exclusions listed in the test.
         [HospitalTest("FLT2: the merged surgery name filter still accepts every recipe the old filter accepted")]
         public static void MergedSurgeryFilterNoRegression(TestContext ctx)
         {
+            // Exclusions added on purpose after the old filter: Reconstructive Surgery's planner recipe is never a patient surgery.
+            var intentional = new HashSet<string> { ModDefFilters.FullReconstructionDefName };
             var rejected = DefDatabase<RecipeDef>.AllDefsListForReading
                 // Aggression surgeries (CureScaria) were accepted by the old filter but are now deliberately rejected
                 // unless the aggressive patients challenge is on, so they are not regressions.
-                .Where(r => OldAccepted(r) && !SurgeryUtility.IsAggressionSurgery(r) && !SurgeryUtility.IsBlacklistableSurgery(r)).Select(r => r.defName).ToList();
+                .Where(r => OldAccepted(r) && !SurgeryUtility.IsAggressionSurgery(r) && !SurgeryUtility.IsBlacklistableSurgery(r) && !intentional.Contains(r.defName)).Select(r => r.defName).ToList();
             Assert.True(rejected.Count == 0, "newly rejected recipes: " + string.Join(", ", rejected));
         }
     }
