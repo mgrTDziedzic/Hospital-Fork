@@ -55,8 +55,17 @@ namespace HospitalTests
 
         private static void RequireColonyCanDo(TestContext ctx, RecipeDef recipe)
         {
+            var research = recipe.researchPrerequisite;
+            Assert.True(recipe.AvailableNow, "precondition: " + recipe.defName + " is not available now"
+                + (research != null && !research.IsFinished ? " (research " + research.defName + " is not finished: " + research.ProgressReal + "/" + research.baseCost + ")" : ""));
             Assert.Equal(SurgeryUtility.SurgeryFilter.None, SurgeryUtility.MapStageRejection(ctx.Map, recipe),
                 "precondition: a colonist with the skill and the ingredients for " + recipe.defName + " must exist in the test save");
+        }
+
+        // Names the first check that stopped a default surgery (same checks as AddDefaultSurgeries).
+        private static string Why(Pawn pawn, HospitalMapComponent hospital, RecipeDef recipe)
+        {
+            return recipe.defName + " rejected by " + DefaultSurgeryUtility.RejectionReason(pawn, hospital, recipe);
         }
 
         private static List<Bill_Medical> Bills(Pawn pawn) => pawn.health.surgeryBills.Bills.OfType<Bill_Medical>().ToList();
@@ -208,16 +217,18 @@ namespace HospitalTests
 
         // Given: the candidate list of default surgeries.
         // When:  it is inspected.
-        // Then:  it holds ExciseCarcinoma; it holds no install recipe, no "remove" recipe, no aggression cure, no recipe that adds a hediff, and never FullReconstruction.
+        // Then:  it holds ExciseCarcinoma; it holds no install recipe (recipes registered by PlasteelCompat excepted), no "remove" recipe, no aggression cure, no recipe that adds a hediff, and never FullReconstruction.
         [HospitalTest("DefSurg5: candidates are treatments only (no installs, Remove*, aggression cures, FullReconstruction)")]
         public static void CandidateList(TestContext ctx)
         {
             var list = DefaultSurgeryUtility.CandidateDefaultSurgeries().ToList();
             Assert.True(list.Contains(Excise()), "ExciseCarcinoma is a candidate");
-            Assert.True(list.All(r => r.workerClass != typeof(Recipe_InstallArtificialBodyPart) && r.workerClass != typeof(Recipe_InstallNaturalBodyPart)), "no install recipes");
+            // Plasteel's beauty workers derive from Recipe_InstallArtificialBodyPart; compat-registered recipes are the only exception.
+            var compat = PlasteelCompat.ElectiveRecipes;
+            Assert.True(list.All(r => compat.Contains(r) || (r.workerClass != typeof(Recipe_InstallArtificialBodyPart) && r.workerClass != typeof(Recipe_InstallNaturalBodyPart))), "no install recipes");
             Assert.True(list.All(r => !r.defName.ToLower().Contains("remove")), "no Remove* recipes");
             Assert.True(list.All(r => !SurgeryUtility.IsAggressionSurgery(r)), "no aggression cures");
-            Assert.True(list.All(r => r.addsHediff == null), "no recipe adds a hediff");
+            Assert.True(list.All(r => compat.Contains(r) || r.addsHediff == null), "no recipe adds a hediff");
             Assert.True(list.All(r => r.defName != ModDefFilters.FullReconstructionDefName), "no FullReconstruction");
             Assert.True(list.Distinct().Count() == list.Count, "no duplicates");
         }
@@ -303,6 +314,180 @@ namespace HospitalTests
             Assert.False(DefaultSurgeryUtility.CandidateDefaultSurgeries().Contains(full), "FullReconstruction is not a default candidate");
             Assert.False(SurgeryUtility.CandidateSurgeries(true).Contains(full), "FullReconstruction is not in the random surgery list");
             Assert.True(ModDefFilters.IsExcludedSurgery(full), "FullReconstruction is excluded");
+        }
+
+        // ---------- ingredient quantity ----------
+
+        private static IngredientCount FirstIngredient(RecipeDef recipe)
+        {
+            Assert.True(!recipe.ingredients.NullOrEmpty(), recipe.defName + " has no ingredients");
+            return recipe.ingredients[0];
+        }
+
+        // Given: Excise is a default and a pawn has Carcinoma; the first ingredient count is raised above what the map holds of it.
+        // When:  default surgeries are added; then the count is restored and they are added again.
+        // Then:  no bill with too little stock (HasEnoughStock is false too); one bill after the restore.
+        [HospitalTest("DefSurg8: a default surgery is skipped when the stock is below the needed count")]
+        public static void QuantityBelowStock(TestContext ctx)
+        {
+            var recipe = Excise();
+            RequireColonyCanDo(ctx, recipe);
+            var hospital = Hospital(ctx, recipe);
+            var ingredient = FirstIngredient(recipe);
+            int stock = DefaultSurgeryUtility.CountStock(DefaultSurgeryUtility.StockThings(ctx.Map), ingredient, recipe);
+            Assert.True(stock >= 1, "precondition: the map holds the first ingredient of " + recipe.defName);
+            float old = ingredient.GetBaseCount();
+            ctx.OnCleanup(() => ingredient.SetBaseCount(old));
+
+            var pawn = Patient(ctx);
+            AddCarcinoma(pawn, BodyPartDefOf.Torso);
+            ingredient.SetBaseCount(stock + 1);
+            Assert.Equal(SurgeryUtility.SurgeryFilter.None, SurgeryUtility.MapStageRejection(ctx.Map, recipe), "precondition: vanilla check still passes (it does not count)");
+            Assert.False(DefaultSurgeryUtility.HasEnoughStock(DefaultSurgeryUtility.StockThings(ctx.Map), recipe, new List<RecipeDef>()), "HasEnoughStock with too little stock");
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(pawn, null, hospital), "bills added with too little stock");
+
+            ingredient.SetBaseCount(old);
+            Assert.Equal(1, DefaultSurgeryUtility.AddDefaultSurgeries(pawn, null, hospital), "bills added with enough stock");
+        }
+
+        // Given: stock covers one Excise bill but not two (count = stock / 2 + 1); a registered patient already has an Excise bill; another pawn has Carcinoma.
+        // When:  default surgeries are added to the second pawn; then the first patient is dismissed and it is repeated.
+        // Then:  no bill while the other patient's bill is queued; one bill once that patient is dismissed (not active).
+        [HospitalTest("DefSurg9: bills queued on another active patient count against the stock")]
+        public static void QuantityCountsOtherPatients(TestContext ctx)
+        {
+            var recipe = Excise();
+            RequireColonyCanDo(ctx, recipe);
+            var hospital = Hospital(ctx, recipe);
+            var ingredient = FirstIngredient(recipe);
+            int stock = DefaultSurgeryUtility.CountStock(DefaultSurgeryUtility.StockThings(ctx.Map), ingredient, recipe);
+            Assert.True(stock >= 1, "precondition: the map holds the first ingredient of " + recipe.defName);
+            float old = ingredient.GetBaseCount();
+            ctx.OnCleanup(() => ingredient.SetBaseCount(old));
+            ingredient.SetBaseCount(stock / 2 + 1);
+
+            var first = Patient(ctx);
+            var data = new PatientData(Find.TickManager.TicksGame, 0f, 0.5f, PatientType.Wounds);
+            hospital.Patients.Add(first, data);
+            ctx.OnCleanup(() => hospital.Patients.Remove(first));
+            SurgeryUtility.CreatePatientBill(first, recipe, first.RaceProps.body.GetPartsWithDef(BodyPartDefOf.Torso).First());
+
+            var second = Patient(ctx);
+            AddCarcinoma(second, BodyPartDefOf.Torso);
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(second, null, hospital), "bills added while the other patient's bill is queued");
+            data.Dismissed = true;
+            Assert.Equal(1, DefaultSurgeryUtility.AddDefaultSurgeries(second, null, hospital), "bills added once the other patient is dismissed");
+        }
+
+        // ---------- Plasteel Surgery electives ----------
+
+        private static RecipeDef Plasteel(string defName)
+        {
+            var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(defName);
+            Assert.NotNull(recipe, "RecipeDef " + defName + " not found");
+            Assert.True(PlasteelCompat.ElectiveRecipes.Contains(recipe), defName + " is registered by PlasteelCompat");
+            Assert.True(DefaultSurgeryUtility.CandidateDefaultSurgeries().Contains(recipe), defName + " is a candidate");
+            return recipe;
+        }
+
+        private static void SetTrait(Pawn pawn, string traitName, int degree)
+        {
+            var def = DefDatabase<TraitDef>.GetNamedSilentFail(traitName);
+            Assert.NotNull(def, "TraitDef " + traitName + " not found");
+            pawn.story.traits.allTraits.RemoveAll(t => t.def == def);
+            if (degree != 0) pawn.story.traits.allTraits.Add(new Trait(def, degree));
+        }
+
+        // Given: Plasteel Surgery loaded (research is marked finished for the test and restored); the three Increase Beauty recipes are defaults; pawns have Beauty -2, -1, 0, +1, +2.
+        // When:  default surgeries are added to each.
+        // Then:  -2 gets Adv, -1 gets Basic, 0 gets Mid, +1 gets Adv, +2 gets nothing; the Beauty trait is not changed.
+        [HospitalTest("DefSurg10: Plasteel Increase Beauty defaults match the current Beauty degree and never change it", RequiresMod = SupportedMods.PlasteelSurgery)]
+        public static void PlasteelBeauty(TestContext ctx)
+        {
+            var basic = Plasteel("PS_IncreaseBeautyBasic");
+            var mid = Plasteel("PS_IncreaseBeautyMid");
+            var adv = Plasteel("PS_IncreaseBeautyAdv");
+            foreach (var r in new[] { basic, mid, adv }) { TestResearch.EnsureFinished(ctx, r); RequireColonyCanDo(ctx, r); }
+            var hospital = Hospital(ctx, basic, mid, adv);
+            var expected = new Dictionary<int, RecipeDef> { { -2, adv }, { -1, basic }, { 0, mid }, { 1, adv }, { 2, null } };
+            foreach (var pair in expected)
+            {
+                var pawn = Patient(ctx);
+                SetTrait(pawn, "Beauty", pair.Key);
+                int added = DefaultSurgeryUtility.AddDefaultSurgeries(pawn, null, hospital);
+                var bills = Bills(pawn);
+                if (pair.Value == null)
+                    Assert.True(added == 0 && bills.Count == 0, "Beauty +2: no bill, got " + string.Join(", ", bills.Select(b => b.recipe.defName)));
+                else
+                    Assert.True(added == 1 && bills.Count == 1 && bills[0].recipe == pair.Value,
+                        "Beauty " + pair.Key + ": expected " + pair.Value.defName + ", got " + string.Join(", ", bills.Select(b => b.recipe.defName))
+                        + " (" + Why(pawn, hospital, pair.Value) + ")");
+                var beauty = pawn.story.traits.allTraits.FirstOrDefault(t => t.def.defName == "Beauty");
+                Assert.Equal(pair.Key, beauty?.Degree ?? 0, "Beauty degree after defaults");
+            }
+        }
+
+        // Given: Plasteel Surgery loaded; Boost Immunity is a default; pawns have no Immunity trait, Immunity -1, Immunity +1.
+        // When:  default surgeries are added to each.
+        // Then:  the first two get one bill; the +1 pawn gets none.
+        [HospitalTest("DefSurg11: Plasteel Boost Immunity default is added for no trait and Immunity -1, not for +1", RequiresMod = SupportedMods.PlasteelSurgery)]
+        public static void PlasteelImmunity(TestContext ctx)
+        {
+            var boost = Plasteel("PS_Recipes_Surgery_ImmunityBoost");
+            TestResearch.EnsureFinished(ctx, boost);
+            RequireColonyCanDo(ctx, boost);
+            var hospital = Hospital(ctx, boost);
+            foreach (var pair in new[] { (0, 1), (-1, 1), (1, 0) })
+            {
+                var pawn = Patient(ctx);
+                SetTrait(pawn, "Immunity", pair.Item1);
+                Assert.Equal(pair.Item2, DefaultSurgeryUtility.AddDefaultSurgeries(pawn, null, hospital), "bills added with Immunity " + pair.Item1 + " (" + Why(pawn, hospital, boost) + ")");
+                Assert.Equal(pair.Item2, pawn.health.surgeryBills.Count, "bill count with Immunity " + pair.Item1);
+            }
+        }
+
+        // Given: Plasteel Surgery loaded; Laryngoplasty and Increase Beauty Basic are defaults; pawns have no voice trait, Annoying voice, Creepy breathing; one with a trait and a main Laryngoplasty bill; one with Beauty -1 and a main Increase Beauty Basic bill.
+        // When:  default surgeries are added to each.
+        // Then:  no bill and no new trait without a trait; one bill for each trait; no duplicate next to the main Laryngoplasty bill or the main Increase Beauty bill.
+        [HospitalTest("DefSurg12: Plasteel Laryngoplasty default needs the trait already; no duplicate next to a main surgery", RequiresMod = SupportedMods.PlasteelSurgery)]
+        public static void PlasteelLaryngoplastyAndDuplicates(TestContext ctx)
+        {
+            var laryn = Plasteel("PS_Recipes_Surgery_Laryngoplasty");
+            var basic = Plasteel("PS_IncreaseBeautyBasic");
+            TestResearch.EnsureFinished(ctx, laryn);
+            TestResearch.EnsureFinished(ctx, basic);
+            RequireColonyCanDo(ctx, laryn);
+            RequireColonyCanDo(ctx, basic);
+            var hospital = Hospital(ctx, laryn, basic);
+
+            var none = Patient(ctx);
+            SetTrait(none, "Beauty", 2);
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(none, null, hospital), "bills added without a voice trait");
+            Assert.False(none.story.traits.allTraits.Any(t => t.def == TraitDefOf.AnnoyingVoice || t.def == TraitDefOf.CreepyBreathing), "no trait was added");
+
+            foreach (var trait in new[] { TraitDefOf.AnnoyingVoice, TraitDefOf.CreepyBreathing })
+            {
+                var pawn = Patient(ctx);
+                SetTrait(pawn, "Beauty", 2);
+                pawn.story.traits.allTraits.Add(new Trait(trait, trait.degreeDatas[0].degree));
+                Assert.Equal(1, DefaultSurgeryUtility.AddDefaultSurgeries(pawn, null, hospital), "bills added with " + trait.defName + " (" + Why(pawn, hospital, laryn) + ")");
+                Assert.True(Bills(pawn).Single().recipe == laryn, "the bill is Laryngoplasty");
+            }
+
+            var main = Patient(ctx);
+            SetTrait(main, "Beauty", 2);
+            main.story.traits.allTraits.Add(new Trait(TraitDefOf.AnnoyingVoice, TraitDefOf.AnnoyingVoice.degreeDatas[0].degree));
+            var part = laryn.Worker.GetPartsToApplyOn(main, laryn).First();
+            SurgeryUtility.CreatePatientBill(main, laryn, part);
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(main, null, hospital), "bills added next to the main Laryngoplasty");
+            Assert.Equal(1, main.health.surgeryBills.Count, "still one bill");
+
+            var beauty = Patient(ctx);
+            SetTrait(beauty, "Beauty", -1);
+            var beautyPart = basic.Worker.GetPartsToApplyOn(beauty, basic).First();
+            SurgeryUtility.CreatePatientBill(beauty, basic, beautyPart);
+            Assert.Equal(0, DefaultSurgeryUtility.AddDefaultSurgeries(beauty, null, hospital), "bills added next to the main Increase Beauty");
+            Assert.Equal(1, beauty.health.surgeryBills.Count, "still one bill");
         }
     }
 }
