@@ -109,6 +109,8 @@ public class Settings : ModSettings
 
     private void DoBillingRulesetSettings(Listing_Standard listing)
     {
+        // Both options are dev mode only for now (the feature is not official yet). The saved id is left untouched.
+        if (!Prefs.DevMode) return;
         var active = BillingRulesets.Get(BillingRulesetId) ?? BillingRulesets.Original;
         listing.Label("HospitalBillingRuleset".Translate(), tooltip: "HospitalBillingRulesetTooltip".Translate());
         if (listing.ButtonText(active.Label))
@@ -122,7 +124,6 @@ public class Settings : ModSettings
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        if (!Prefs.DevMode) return;
         var compare = BillingRulesets.Get(BillingCompareRulesetId);
         listing.Label("HospitalBillingCompare".Translate(), tooltip: "HospitalBillingCompareTooltip".Translate());
         if (listing.ButtonText(compare != null ? compare.Label : "HospitalBillingCompareNone".Translate().ToString()))
