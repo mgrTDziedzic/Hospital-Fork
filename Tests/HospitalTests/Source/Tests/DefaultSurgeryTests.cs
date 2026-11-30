@@ -242,6 +242,7 @@ namespace HospitalTests
             var excise = Excise();
             // Any second recipe will do: the round trip only stores defs (Core alone may have a single treatment candidate).
             var other = DefDatabase<RecipeDef>.AllDefs.First(r => r != excise);
+            ctx.ClearDefaultPolicies();
             var comp = new HospitalMapComponent(ctx.Map);
             comp.DefaultSurgeries = new List<RecipeDef> { excise, other };
 

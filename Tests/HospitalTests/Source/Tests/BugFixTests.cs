@@ -513,6 +513,7 @@ namespace HospitalTests
             berserk.mindState.mentalStateHandler.Reset();
             hospital.AcceptDanger = false;
             Assert.False(IncidentHelper.MapTooDangerousForMce(ctx.Map, hospital), "no danger on the map");
+            ctx.ClearDefaultPolicies();
             Assert.True(new HospitalMapComponent(ctx.Map).MceAcceptDanger, "default must be on");
         }
 

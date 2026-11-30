@@ -128,8 +128,9 @@ namespace Hospital
 
         // A food/drug policy: a normal save keeps a reference (resolved by the game after loading).
         // In template mode (HospitalPolicyTemplate) there is no full game load to resolve references,
-        // so the policy id is written instead and looked up right away; an id whose policy no longer
-        // exists gives null. Any new policy setting must be saved through this method.
+        // so the policy id and label are written and looked up right away. The game hands out the id of a
+        // deleted policy again (highest id + 1), so a policy only counts when id AND label both match;
+        // otherwise the slot is null. Any new policy setting must be saved through this method.
         private static void LookPolicy<T>(ref T policy, string label, Func<List<T>> all) where T : Policy
         {
             if (!HospitalPolicyTemplate.InTemplate)
@@ -138,9 +139,11 @@ namespace Hospital
                 return;
             }
             int id = policy?.id ?? -1;
+            string name = policy?.label;
             Scribe_Values.Look(ref id, label, -1);
+            Scribe_Values.Look(ref name, label + "Label");
             if (Scribe.mode == LoadSaveMode.LoadingVars)
-                policy = id < 0 ? null : all().FirstOrDefault(p => p.id == id);
+                policy = id < 0 ? null : all().FirstOrDefault(p => p.id == id && p.label == name);
         }
 
         // Multiplayer sync methods: the template is built inside the call, so no custom serialiser is needed.

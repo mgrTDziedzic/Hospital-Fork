@@ -81,6 +81,21 @@ namespace HospitalTests
 
         public void OnCleanup(Action a) { cleanups.Add(a); }
 
+        /// <summary>
+        /// Clears the save's default hospital policies for this test (restored in cleanup). Every test that builds a
+        /// scratch HospitalMapComponent and expects the legacy defaults must call this: a new component applies the
+        /// stored default, and a save may hold one (set by the user or by another test).
+        /// </summary>
+        public Hospital.HospitalGameComponent ClearDefaultPolicies()
+        {
+            var gc = Hospital.HospitalGameComponent.Instance;
+            Assert.NotNull(gc, "no HospitalGameComponent in the game");
+            var saved = gc.DefaultPolicies;
+            OnCleanup(() => gc.DefaultPolicies = saved);
+            gc.DefaultPolicies = null;
+            return gc;
+        }
+
         public void RunCleanup()
         {
             for (int i = cleanups.Count - 1; i >= 0; i--)

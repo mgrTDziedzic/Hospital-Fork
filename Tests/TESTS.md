@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 197
+Total tests: 198
 
 ## AggressivePatientTests.cs
 
@@ -148,6 +148,7 @@ Total tests: 197
 | Default1 | `TemplateRoundTrip` | capturing and applying a template copies the settings | a hospital with non-default values in every kind of setting (flags, lists, policies). | the settings are captured as a template and applied to another hospital. | the other hospital has equal settings and Scribe is idle again. |  |
 | Default2 | `AllSettingsFieldsCovered` | every public settings field of HospitalMapComponent is covered by ExposeSettings | every public instance field of HospitalMapComponent except Patients, each set to a non-default value. | captured and applied to a fresh hospital. | every field arrives. Fails when a new settings field is not saved in ExposeSettings (or the test cannot build a value for its type: extend AlternativeValue). |  |
 | Default3 | `DeletedPolicies` | a deleted drug or food policy gives an empty slot / the default food policy | a template whose drug policy and food policy are deleted afterwards. | it is applied. | the drug slot is null, the food policy is the default one, others unaffected, no errors (a Log.Error fails the test). |  |
+| Default8 | `ReusedPolicyId` | a policy whose id was reused by a newer policy is not picked | a template naming the drug and food policy with the highest id, both deleted; new policies then take the same ids. | the template is applied. | the slots stay empty (null / default food policy), not the newer policies that reuse the id. |  |
 | Default4 | `NewMapGetsDefault` | a new map component gets the stored default | the save has a default. | a new map component is created while no Scribe session runs (what a new map does). | it has the default's settings. |  |
 | Default5 | `NoDefaultKeepsLegacy` | without a stored default a new map component keeps the legacy defaults | the save has no default. | a new map component is created. | it has the legacy defaults (closed, default hours, default food policy, default refused recipes, no drug policies). |  |
 | Default6 | `GameComponentSaveLoad` | the game component default survives save/load | a game component holding a default (and one holding none). | saved to a temp file with the Scribe and loaded back. | the XML survives, applying it still works, and a missing default stays null. |  |

@@ -15,16 +15,7 @@ namespace HospitalTests
     // save is cleared for the test and restored afterwards. Written without in-game run; first run may need fixes.
     public static class DefaultPolicyTests
     {
-        // Clears the save's default for the test (so the ctor of a scratch component starts from the legacy defaults).
-        private static HospitalGameComponent Isolate(TestContext ctx)
-        {
-            var gc = HospitalGameComponent.Instance;
-            Assert.NotNull(gc, "no HospitalGameComponent in the game");
-            var saved = gc.DefaultPolicies;
-            ctx.OnCleanup(() => gc.DefaultPolicies = saved);
-            gc.DefaultPolicies = null;
-            return gc;
-        }
+        private static HospitalGameComponent Isolate(TestContext ctx) => ctx.ClearDefaultPolicies();
 
         private static HospitalMapComponent Scratch(TestContext ctx) => new HospitalMapComponent(ctx.Map);
 
@@ -168,6 +159,37 @@ namespace HospitalTests
             Assert.True(b.DrugsInfection == null, "deleted drug policy must give null");
             Assert.True(ReferenceEquals(b.DrugsSurgery, kept), "kept drug policy");
             Assert.True(ReferenceEquals(b.PatientFoodPolicy, Current.Game.foodRestrictionDatabase.DefaultFoodRestriction()), "deleted food policy must give the default one");
+        }
+
+        // Given: a template naming the drug and food policy with the highest id, both deleted; new policies then take the same ids.
+        // When:  the template is applied.
+        // Then:  the slots stay empty (null / default food policy), not the newer policies that reuse the id.
+        [HospitalTest("Default8: a policy whose id was reused by a newer policy is not picked")]
+        public static void ReusedPolicyId(TestContext ctx)
+        {
+            Isolate(ctx);
+            var a = Scratch(ctx);
+            var drugDb = Current.Game.drugPolicyDatabase;
+            var foodDb = Current.Game.foodRestrictionDatabase;
+            var oldDrug = drugDb.MakeNewDrugPolicy();
+            var oldFood = foodDb.MakeNewFoodRestriction();
+            a.DrugsInfection = oldDrug; a.PatientFoodPolicy = oldFood;
+            var template = HospitalPolicyTemplate.CaptureFrom(a);
+            Assert.NotNull(template, "template");
+            int drugId = oldDrug.id, foodId = oldFood.id;
+
+            Assert.True(drugDb.TryDelete(oldDrug), "could not delete the drug policy");
+            Assert.True(foodDb.TryDelete(oldFood), "could not delete the food policy");
+            var newDrug = NewDrugPolicy(ctx);
+            var newFood = NewFoodPolicy(ctx);
+            newDrug.label = "Other drug policy"; newFood.label = "Other food policy";
+            Assert.Equal(drugId, newDrug.id, "vanilla no longer reuses drug policy ids: the premise of this test is gone");
+            Assert.Equal(foodId, newFood.id, "vanilla no longer reuses food policy ids: the premise of this test is gone");
+
+            var b = Scratch(ctx);
+            Assert.True(template.ApplyTo(b), "ApplyTo returned false");
+            Assert.True(b.DrugsInfection == null, "a newer drug policy with the same id must not be picked");
+            Assert.True(ReferenceEquals(b.PatientFoodPolicy, foodDb.DefaultFoodRestriction()), "a newer food policy with the same id must not be picked");
         }
 
         // Given: the save has a default.
