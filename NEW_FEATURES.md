@@ -104,6 +104,20 @@ Lets you choose surgeries that every arriving patient gets automatically, whatev
   any other surgery, and a failed one counts as a failed surgery.
 - No default surgery is added once a patient has 10 bills, so there is room left for drug bills.
 
+### Default policies for new maps
+Hospital policies belong to one map. The new map of a second colony or an Odyssey gravship landing
+therefore starts with the standard policies. A default stored in the save is applied to every new map.
+
+- **Hospital policies → Default for new maps** (bottom of the window) has three buttons:
+  - **Save as default** stores this map's policies (opening hours, patient types, refused lists,
+    default surgeries, food and drug policies and the rest) as the default of this save;
+  - **Apply default** replaces this map's policies with the default, for maps that already exist;
+  - **Clear default** removes it, so new maps start with the standard policies again.
+- Each button asks for confirmation. Without a stored default nothing changes. Maps already in a
+  save keep their policies.
+- A drug or food policy that was deleted after the default was saved is left empty (food: the
+  default food policy).
+
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
 added again.

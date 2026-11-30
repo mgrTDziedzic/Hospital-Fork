@@ -513,6 +513,7 @@ namespace HospitalTests
             berserk.mindState.mentalStateHandler.Reset();
             hospital.AcceptDanger = false;
             Assert.False(IncidentHelper.MapTooDangerousForMce(ctx.Map, hospital), "no danger on the map");
+            ctx.ClearDefaultPolicies();
             Assert.True(new HospitalMapComponent(ctx.Map).MceAcceptDanger, "default must be on");
         }
 
@@ -618,6 +619,7 @@ namespace HospitalTests
         [HospitalTest("MultiDoctor: a patient cure bill is a plain Bill_Medical created without opening any window")]
         public static void PatientBillOpensNoWindow(TestContext ctx)
         {
+            ctx.DisableMultiDoctorFastOperation();
             var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail("InstallDenture");
             Assert.NotNull(recipe, "RecipeDef InstallDenture not found");
             var patient = VanillaCompatTests.Visitor(ctx, false);

@@ -81,6 +81,42 @@ namespace HospitalTests
 
         public void OnCleanup(Action a) { cleanups.Add(a); }
 
+        /// <summary>
+        /// Clears the save's default hospital policies for this test (restored in cleanup). Every test that builds a
+        /// scratch HospitalMapComponent and expects the legacy defaults must call this: a new component applies the
+        /// stored default, and a save may hold one (set by the user or by another test).
+        /// </summary>
+        public Hospital.HospitalGameComponent ClearDefaultPolicies()
+        {
+            var gc = Hospital.HospitalGameComponent.Instance;
+            Assert.NotNull(gc, "no HospitalGameComponent in the game");
+            var saved = gc.DefaultPolicies;
+            OnCleanup(() => gc.DefaultPolicies = saved);
+            gc.DefaultPolicies = null;
+            return gc;
+        }
+
+        /// <summary>
+        /// Switches Multi-Doctor Surgery's Fast Operation off for this test (restored in cleanup), so patient bills are plain
+        /// Bill_Medical whatever the save holds. No-op when MD is absent. Reflection only, like MultiDoctorCompat.
+        /// </summary>
+        public void DisableMultiDoctorFastOperation()
+        {
+            Type type = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                type = asm.GetType("MultiDoctorSurgery.DefaultSurgeryTeamComponent", false);
+                if (type != null) break;
+            }
+            if (type == null || Find.World == null) return;
+            var comp = Find.World.GetComponent(type);
+            var field = type.GetField("fastOperationEnabled", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (comp == null || field == null) return;
+            var old = field.GetValue(comp);
+            OnCleanup(() => field.SetValue(comp, old));
+            field.SetValue(comp, false);
+        }
+
         public void RunCleanup()
         {
             for (int i = cleanups.Count - 1; i >= 0; i--)

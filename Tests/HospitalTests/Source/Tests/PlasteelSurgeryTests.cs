@@ -74,7 +74,7 @@ namespace HospitalTests
         [HospitalTest("PS2: a new HospitalMapComponent refuses the defaults; Feminize stays allowed", RequiresMod = PlasteelId)]
         public static void NewComponentHasDefaults(TestContext ctx)
         {
-            
+            ctx.ClearDefaultPolicies();
             var fresh = new HospitalMapComponent(ctx.Map);
 
             foreach (var def in HospitalMapComponent.DefaultRefusedRecipes())

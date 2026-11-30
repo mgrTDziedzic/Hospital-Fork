@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 186
+Total tests: 198
 
 ## AggressivePatientTests.cs
 
@@ -141,6 +141,19 @@ Total tests: 186
 | Death4 | `OptionOnHostileKillPenalty` | option on, a patient killed by a hostile pawn costs the death penalty | option on, a registered patient. | a hostile raider kills them. | the death penalty is applied (original behaviour). |  |
 | Death5 | `ResponsibleCheck` | PlayerResponsibleForDeath is true for null dinfo and player instigators only | DamageInfo with a player colonist, a hostile pawn, no instigator, and no DamageInfo at all. |  | PlayerResponsibleForDeath is true for null and the colonist, false for the hostile pawn and for no instigator. |  |
 
+## DefaultPolicyTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| Default1 | `TemplateRoundTrip` | capturing and applying a template copies the settings | a hospital with non-default values in every kind of setting (flags, lists, policies). | the settings are captured as a template and applied to another hospital. | the other hospital has equal settings and Scribe is idle again. |  |
+| Default2 | `AllSettingsFieldsCovered` | every public settings field of HospitalMapComponent is covered by ExposeSettings | every public instance field of HospitalMapComponent except Patients, each set to a non-default value. | captured and applied to a fresh hospital. | every field arrives. Fails when a new settings field is not saved in ExposeSettings (or the test cannot build a value for its type: extend AlternativeValue). |  |
+| Default3 | `DeletedPolicies` | a deleted drug or food policy gives an empty slot / the default food policy | a template whose drug policy and food policy are deleted afterwards. | it is applied. | the drug slot is null, the food policy is the default one, others unaffected, no errors (a Log.Error fails the test). |  |
+| Default8 | `ReusedPolicyId` | a policy whose id was reused by a newer policy is not picked | a template naming the drug and food policy with the highest id, both deleted; new policies then take the same ids. | the template is applied. | the slots stay empty (null / default food policy), not the newer policies that reuse the id. |  |
+| Default4 | `NewMapGetsDefault` | a new map component gets the stored default | the save has a default. | a new map component is created while no Scribe session runs (what a new map does). | it has the default's settings. |  |
+| Default5 | `NoDefaultKeepsLegacy` | without a stored default a new map component keeps the legacy defaults | the save has no default. | a new map component is created. | it has the legacy defaults (closed, default hours, default food policy, default refused recipes, no drug policies). |  |
+| Default6 | `GameComponentSaveLoad` | the game component default survives save/load | a game component holding a default (and one holding none). | saved to a temp file with the Scribe and loaded back. | the XML survives, applying it still works, and a missing default stays null. |  |
+| Default7 | `EmptyTemplate` | an empty template changes nothing | a template with an empty XML string. | applied. | false, the hospital is unchanged and Scribe is idle. |  |
+
 ## DefaultSurgeryTests.cs
 
 | ID | Method | Description | Given | When | Then | Requires |
@@ -186,6 +199,10 @@ Total tests: 186
 | Drugs18 | `ConditionMinSeverity` | Minimum disease severity - inclusive boundary, normalised by lethal severity | a patient with flu at severity 0.5 (normalised by the lethal level, 1.0 for flu) and tea scheduled. | Minimum disease severity is 50% (== value), 60%, 0%. | given at exactly 50%, not at 60%, given at 0%. |  |
 | Drugs19 | `ConditionMinLead` | Minimum disease lead over immunity - severity minus immunity, inclusive | a patient with flu, severity above immunity by a known gap g. | Minimum disease lead is floor(g), floor(g)+0.05. | given at or below g (inclusive), not given above g. Both conditions together need both met. |  |
 | Drugs20 | `ConditionNoDisease` | disease conditions are not met without an unfinished disease | a wounded patient with NO disease; tea scheduled. | Minimum disease severity > 0, Minimum lead > 0, then both 0. | not given with either disease condition above 0 (no disease = not met); given at 0%. |  |
+| Drugs23 | `ChronicConditionsAreNotInfections` | chronic conditions with the Immunizable comp are not infections; Flu is | a patient with only a chronic condition (heart artery blockage, toxic buildup, asthma). | the Infection list is checked. | it does not apply; with Flu it does. |  |
+| Drugs24 | `ConditionsIgnoreChronicConditions` | severity and lead conditions ignore chronic conditions, count Flu | tea with Minimum disease severity 1%; a patient with only HeartArteryBlockage / ToxicBuildup, and one with Flu. |  | not given with the chronic conditions only, given with Flu. |  |
+| Drugs25 | `BedNeedIgnoresChronicConditions` | bed need is Tend for a chronic condition, Immunity for an infection | a patient with only Asthma, and one with Flu. |  | the bed need is Tend for asthma, Immunity for Flu. |  |
+| Drugs26 | `UnknownInfectionCounts` | an unknown immunizable hediff with immunity gain counts as an infection | a hediff def from no known mod with the Immunizable comp and immunityPerDaySick > 0. |  | it counts as an infection (list, severity condition, bed need). |  |
 | Drugs21 | `ConditionsScribeAndCopy` | entry conditions survive Scribe save/load and CopyFrom; zero writes no node | an entry with all three conditions set (and one value that is not whole percent). | saved and loaded through Scribe (ExposeData); then a zero entry is saved; then CopyFrom. | values survive (rounded to whole percents); zero values write no node; copy carries the values and a copy of a zero entry clears them. |  |
 | Drugs22 | `ConditionsApplyToColonists` | colonists respect the entry conditions (AllowedToTakeScheduledNow) | a colonist-faction pawn using a vanilla drug policy with tea scheduled and Minimum pain set above their pain. | AllowedToTakeScheduledNow is asked; then the minimum is 0. | false while the condition is unmet, true at 0% (condition also applies to colonists). |  |
 

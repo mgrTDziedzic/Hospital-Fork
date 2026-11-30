@@ -51,6 +51,9 @@ namespace Hospital
             PatientFoodPolicy = Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
             // New maps only: on load Scribe_Collections replaces this list with the saved one.
             refusedOperations.AddRange(DefaultRefusedRecipes());
+            // A map created while no Scribe session runs is a genuinely new one (new colony, gravship
+            // landing, ...). Maps made while a save loads are not: their saved settings follow.
+            if (Scribe.mode == LoadSaveMode.Inactive) HospitalGameComponent.Instance?.DefaultPolicies?.ApplyTo(this);
         }
 
         // Cosmetic surgeries (Plasteel Surgery) refused on new maps: face worsening and body-type mods.
@@ -76,23 +79,35 @@ namespace Hospital
         public override void ExposeData()
         {
             base.ExposeData();
+            ExposeSettings();
+            // logNullErrors: false - a reference to a destroyed pawn is always saved as null, so a
+            // patient that was lost without being removed (see RemoveLostPatients) used to log
+            // "Null key while loading dictionary" on load. The null entry itself is just skipped.
+            Scribe_Collections.Look(ref Patients, "patients", LookMode.Reference, LookMode.Deep, ref _colonistsKeysWorkingList, ref _colonistsValuesWorkingList, logNullErrors: false);
+            // Patients only in PostLoadInit, after the dictionary has been rebuilt from its working lists.
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) Patients ??= new Dictionary<Pawn, PatientData>();
+        }
+
+        // Every policy of the hospital (everything except the patients). This is the ONE list of
+        // settings: the save file uses it, and so does the "default for new maps" template
+        // (HospitalPolicyTemplate runs it through the Scribe), so a setting added here is saved
+        // and carried into the default automatically. Node names are the save format: don't rename.
+        // A policy reference (food/drug) must go through LookPolicy, see there.
+        public void ExposeSettings()
+        {
             Scribe_Collections.Look(ref openingHours, "openingHours");
             Scribe_Collections.Look(ref refusedOperations, "refusedOperations");
             Scribe_Collections.Look(ref refusedDiseases, "refusedDiseases");
             Scribe_Collections.Look(ref refusedFactions, "refusedFactions");
             Scribe_Collections.Look(ref DefaultSurgeries, "defaultSurgeries", LookMode.Def);
             Scribe_Values.Look(ref openForBusiness, "openForBusiness", false);
-            // logNullErrors: false - a reference to a destroyed pawn is always saved as null, so a
-            // patient that was lost without being removed (see RemoveLostPatients) used to log
-            // "Null key while loading dictionary" on load. The null entry itself is just skipped.
-            Scribe_Collections.Look(ref Patients, "patients", LookMode.Reference, LookMode.Deep, ref _colonistsKeysWorkingList, ref _colonistsValuesWorkingList, logNullErrors: false);
-            Scribe_References.Look(ref PatientFoodPolicy, "PatientFoodPolicy");
+            LookPolicy(ref PatientFoodPolicy, "PatientFoodPolicy", () => Current.Game.foodRestrictionDatabase.AllFoodRestrictions);
             PatientFoodPolicy ??= Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
-            Scribe_References.Look(ref DrugsAllPatients, "DrugsAllPatients");
-            Scribe_References.Look(ref DrugsInfection, "DrugsInfection");
-            Scribe_References.Look(ref DrugsSurgery, "DrugsSurgery");
-            Scribe_References.Look(ref DrugsInjuries, "DrugsInjuries");
-            Scribe_References.Look(ref DrugsScars, "DrugsScars");
+            LookPolicy(ref DrugsAllPatients, "DrugsAllPatients", AllDrugPolicies);
+            LookPolicy(ref DrugsInfection, "DrugsInfection", AllDrugPolicies);
+            LookPolicy(ref DrugsSurgery, "DrugsSurgery", AllDrugPolicies);
+            LookPolicy(ref DrugsInjuries, "DrugsInjuries", AllDrugPolicies);
+            LookPolicy(ref DrugsScars, "DrugsScars", AllDrugPolicies);
             Scribe_Values.Look(ref DrugsAllTeetotal, "DrugsAllTeetotal", false);
             Scribe_Values.Look(ref DrugsInfectionTeetotal, "DrugsInfectionTeetotal", true);
             Scribe_Values.Look(ref DrugsSurgeryTeetotal, "DrugsSurgeryTeetotal", true);
@@ -105,10 +120,48 @@ namespace Hospital
             Scribe_Values.Look(ref MceAcceptDanger, "MceAcceptDanger", true);
 
             // Scribe_Collections.Look sets a collection to null when its node is missing from the
-            // save (older mod version), so defaults have to be restored AFTER Look. Patients only
-            // in PostLoadInit, after the dictionary has been rebuilt from its working lists.
+            // save (older mod version), so defaults have to be restored AFTER Look.
             if (Scribe.mode == LoadSaveMode.LoadingVars) EnsureValidSettings();
-            else if (Scribe.mode == LoadSaveMode.PostLoadInit) Patients ??= new Dictionary<Pawn, PatientData>();
+        }
+
+        private static List<DrugPolicy> AllDrugPolicies() => Current.Game.drugPolicyDatabase.AllPolicies;
+
+        // A food/drug policy: a normal save keeps a reference (resolved by the game after loading).
+        // In template mode (HospitalPolicyTemplate) there is no full game load to resolve references,
+        // so the policy id and label are written and looked up right away. The game hands out the id of a
+        // deleted policy again (highest id + 1), so a policy only counts when id AND label both match;
+        // otherwise the slot is null. Any new policy setting must be saved through this method.
+        private static void LookPolicy<T>(ref T policy, string label, Func<List<T>> all) where T : Policy
+        {
+            if (!HospitalPolicyTemplate.InTemplate)
+            {
+                Scribe_References.Look(ref policy, label);
+                return;
+            }
+            int id = policy?.id ?? -1;
+            string name = policy?.label;
+            Scribe_Values.Look(ref id, label, -1);
+            Scribe_Values.Look(ref name, label + "Label");
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+                policy = id < 0 ? null : all().FirstOrDefault(p => p.id == id && p.label == name);
+        }
+
+        // Multiplayer sync methods: the template is built inside the call, so no custom serialiser is needed.
+        public void SaveAsDefaultSynced()
+        {
+            var component = HospitalGameComponent.Instance;
+            if (component != null) component.DefaultPolicies = HospitalPolicyTemplate.CaptureFrom(this);
+        }
+
+        public void ApplyDefaultSynced()
+        {
+            HospitalGameComponent.Instance?.DefaultPolicies?.ApplyTo(this);
+        }
+
+        public void ClearDefaultSynced()
+        {
+            var component = HospitalGameComponent.Instance;
+            if (component != null) component.DefaultPolicies = null;
         }
 
         public static List<bool> DefaultOpeningHours() => new List<bool>

@@ -40,6 +40,19 @@
     <HospitalDefaultSurgeryFromTo>{0} → {1}</HospitalDefaultSurgeryFromTo>
     <HospitalDefaultSurgeryBeauty>Increase beauty: {0}</HospitalDefaultSurgeryBeauty>
     <HospitalDefaultSurgeriesTooltip>Treatments added to every arriving patient the surgery applies to, after any drug bills and before the patient's main surgery. A bill is added only when the patient has the condition and a colonist can do the surgery with the ingredients in stock. The list also has supported elective surgeries (for example Increase Beauty from Plasteel Surgery); they are added only when the patient's current traits fit, nothing is prepared, and they use the colony's materials (for example plasteel) if enough are in stock. They are billed like any other surgery, and a failed one counts like any failed surgery.</HospitalDefaultSurgeriesTooltip>
+    <!-- default policies for new maps -->
+    <HospitalDefaultPolicies>Default for new maps</HospitalDefaultPolicies>
+    <HospitalDefaultPoliciesTooltip>Hospital policies are kept per map. A default stored here belongs to this save and is applied to every new map, for example a new colony or a gravship landing. Maps that already exist keep their policies unless you apply the default to them.</HospitalDefaultPoliciesTooltip>
+    <HospitalDefaultPoliciesSave>Save as default</HospitalDefaultPoliciesSave>
+    <HospitalDefaultPoliciesSaveTooltip>Store the policies of this map (opening hours, patient types, refused lists, default surgeries, food and drug policies, ...) as the default for new maps in this save. A default that was stored earlier is replaced.</HospitalDefaultPoliciesSaveTooltip>
+    <HospitalDefaultPoliciesSaveConfirm>Store the policies of this map as the default for new maps in this save? An existing default is replaced. This map is not changed.</HospitalDefaultPoliciesSaveConfirm>
+    <HospitalDefaultPoliciesApply>Apply default</HospitalDefaultPoliciesApply>
+    <HospitalDefaultPoliciesApplyTooltip>Replace the policies of this map with the stored default.</HospitalDefaultPoliciesApplyTooltip>
+    <HospitalDefaultPoliciesApplyConfirm>Replace all hospital policies of this map with the stored default? The current policies of this map are lost.</HospitalDefaultPoliciesApplyConfirm>
+    <HospitalDefaultPoliciesClear>Clear default</HospitalDefaultPoliciesClear>
+    <HospitalDefaultPoliciesClearTooltip>Remove the stored default. New maps then start with the standard policies.</HospitalDefaultPoliciesClearTooltip>
+    <HospitalDefaultPoliciesClearConfirm>Remove the stored default for new maps? Existing maps are not changed.</HospitalDefaultPoliciesClearConfirm>
+    <HospitalDefaultPoliciesNone>No default is stored in this save yet.</HospitalDefaultPoliciesNone>
     <!-- patient drug policies -->
     <HospitalDrugPolicies>Patient drug policies</HospitalDrugPolicies>
     <HospitalDrugPoliciesTooltip>Doctors give patients the drugs marked "Scheduled" in the selected policy, as medical bills placed before other bills. Each entry's frequency, mood, joy, pain and disease limits apply. Policies are edited in the drug policy manager.</HospitalDrugPoliciesTooltip>
