@@ -619,6 +619,7 @@ namespace HospitalTests
         [HospitalTest("MultiDoctor: a patient cure bill is a plain Bill_Medical created without opening any window")]
         public static void PatientBillOpensNoWindow(TestContext ctx)
         {
+            ctx.DisableMultiDoctorFastOperation();
             var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail("InstallDenture");
             Assert.NotNull(recipe, "RecipeDef InstallDenture not found");
             var patient = VanillaCompatTests.Visitor(ctx, false);

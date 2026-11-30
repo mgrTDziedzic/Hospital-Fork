@@ -96,6 +96,27 @@ namespace HospitalTests
             return gc;
         }
 
+        /// <summary>
+        /// Switches Multi-Doctor Surgery's Fast Operation off for this test (restored in cleanup), so patient bills are plain
+        /// Bill_Medical whatever the save holds. No-op when MD is absent. Reflection only, like MultiDoctorCompat.
+        /// </summary>
+        public void DisableMultiDoctorFastOperation()
+        {
+            Type type = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                type = asm.GetType("MultiDoctorSurgery.DefaultSurgeryTeamComponent", false);
+                if (type != null) break;
+            }
+            if (type == null || Find.World == null) return;
+            var comp = Find.World.GetComponent(type);
+            var field = type.GetField("fastOperationEnabled", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (comp == null || field == null) return;
+            var old = field.GetValue(comp);
+            OnCleanup(() => field.SetValue(comp, old));
+            field.SetValue(comp, false);
+        }
+
         public void RunCleanup()
         {
             for (int i = cleanups.Count - 1; i >= 0; i--)
