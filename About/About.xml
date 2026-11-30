@@ -3,7 +3,7 @@
 	<name>Hospital (Fork)</name>
 	<author>Adamas, Niejeden</author>
 	<packageId>Niejeden.HospitalFork</packageId>
-	<modVersion>3.1.1</modVersion>
+	<modVersion>3.2.0</modVersion>
 	<incompatibleWith>
 		<li>Adamas.Hospital</li>
 	</incompatibleWith>
