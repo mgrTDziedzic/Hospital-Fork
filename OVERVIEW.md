@@ -93,6 +93,9 @@ their satisfaction, time spent in the hospital and current bill. From here you c
   Surgery. A bill is added only if the patient has the condition, a colonist can do the surgery
   and the materials are in stock. These bills come after the drug bills and before the patient's
   own surgery, and are billed like any other surgery.
+- **Default for new maps** – the policies of a map can be saved as the default of the save and
+  are used for every new map (a new colony, a gravship landing); "Apply default" copies them to
+  an existing map.
 - **Refused** surgeries, diseases and factions you don't want to see.
 
 ### Mod settings (global)
