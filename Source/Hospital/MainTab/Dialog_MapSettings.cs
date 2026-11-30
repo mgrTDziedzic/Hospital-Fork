@@ -145,6 +145,9 @@ namespace Hospital.MainTab
                     d => !hospital.IsFactionAllowed((FactionDef)d),
                     (d, refused) => hospital.SetRefusedFaction((FactionDef)d, refused));
             }
+            rect.y += 40f;
+
+            DoDefaultPoliciesRow(inRect.width, rect.y);
 
             if (Multiplayer.IsRunning)
             {
@@ -193,6 +196,41 @@ namespace Hospital.MainTab
             TooltipHandler.TipRegion(checkRect, "HospitalDrugTeetotalersTooltip".Translate());
             if (teetotal != before) hospital.SetDrugTeetotal(list, teetotal);
             rect.y += 28f;
+        }
+
+        // Default policies of this save: used for every new map (new colony, gravship landing, ...).
+        private void DoDefaultPoliciesRow(float width, float y)
+        {
+            Widgets.Label(new Rect(0f, y, width, 24f), "HospitalDefaultPolicies".Translate());
+            TooltipHandler.TipRegion(new Rect(0f, y, width, 24f), "HospitalDefaultPoliciesTooltip".Translate());
+            y += 26f;
+            bool hasDefault = HospitalGameComponent.Instance?.DefaultPolicies != null;
+            float gap = 6f;
+            float w = (width - 2f * gap) / 3f;
+
+            Rect saveRect = new Rect(0f, y, w, 30f);
+            TooltipHandler.TipRegion(saveRect, "HospitalDefaultPoliciesSaveTooltip".Translate());
+            if (Widgets.ButtonText(saveRect, "HospitalDefaultPoliciesSave".Translate()))
+            {
+                var h = hospital;
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("HospitalDefaultPoliciesSaveConfirm".Translate(), () => h.SaveAsDefaultSynced()));
+            }
+
+            Rect applyRect = new Rect(w + gap, y, w, 30f);
+            TooltipHandler.TipRegion(applyRect, (hasDefault ? "HospitalDefaultPoliciesApplyTooltip" : "HospitalDefaultPoliciesNone").Translate());
+            if (Widgets.ButtonText(applyRect, "HospitalDefaultPoliciesApply".Translate(), active: hasDefault) && hasDefault)
+            {
+                var h = hospital;
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("HospitalDefaultPoliciesApplyConfirm".Translate(), () => h.ApplyDefaultSynced()));
+            }
+
+            Rect clearRect = new Rect(2f * (w + gap), y, w, 30f);
+            TooltipHandler.TipRegion(clearRect, (hasDefault ? "HospitalDefaultPoliciesClearTooltip" : "HospitalDefaultPoliciesNone").Translate());
+            if (Widgets.ButtonText(clearRect, "HospitalDefaultPoliciesClear".Translate(), active: hasDefault) && hasDefault)
+            {
+                var h = hospital;
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("HospitalDefaultPoliciesClearConfirm".Translate(), () => h.ClearDefaultSynced()));
+            }
         }
 
         private void OpenBlacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted)

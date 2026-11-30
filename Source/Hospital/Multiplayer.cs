@@ -52,6 +52,9 @@ namespace Hospital
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetPatientFoodPolicy)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetDrugPolicySynced)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SetDrugTeetotalSynced)));
+                MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.SaveAsDefaultSynced)));
+                MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.ApplyDefaultSynced)));
+                MP.RegisterSyncMethod(AccessTools.Method(typeof(HospitalMapComponent), nameof(HospitalMapComponent.ClearDefaultSynced)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(Multiplayer), nameof(SyncOpeningHour)));
                 MP.RegisterSyncMethod(AccessTools.Method(typeof(Hospital.Utilities.DrugEntryConditions), nameof(Hospital.Utilities.DrugEntryConditions.SetSynced)));
                 //MP.RegisterSyncMethod(AccessTools.Method(typeof(IncidentWorker_PatientArrives),
