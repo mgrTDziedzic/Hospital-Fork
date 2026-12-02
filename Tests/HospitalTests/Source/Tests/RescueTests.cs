@@ -76,7 +76,7 @@ namespace HospitalTests
             Assert.True(HealthAIUtility.CanRescueNow(colonist, patient, false), "colonist cannot rescue the downed patient");
         }
 
-        // Given: a colonist, a downed visitor that is NOT registered, a downed registered patient and a visitor rescuer.
+        // Given: a colonist, a downed visitor that is NOT registered, a downed registered patient and a rescuer from a hostile non-player faction.
         // When:  CanRescueNow runs without force.
         // Then:  the non-patient stays false (vanilla) and a non-player rescuer may not rescue the patient.
         [HospitalTest("Rescue2: CanRescueNow stays false for downed non-patient guests and for non-player rescuers")]
