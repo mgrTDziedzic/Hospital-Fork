@@ -200,6 +200,8 @@ namespace HospitalTests
                 ("KidnapAIUtility.ReachableWoundedGuest", AccessTools.Method(typeof(KidnapAIUtility), "ReachableWoundedGuest")),
                 ("ThinkNode_ConditionalNPCCanSelfTendNow.Satisfied", AccessTools.DeclaredMethod(typeof(ThinkNode_ConditionalNPCCanSelfTendNow), "Satisfied")),
                 ("JobDriver_TendPatient.TryMakePreToilReservations", AccessTools.DeclaredMethod(typeof(JobDriver_TendPatient), "TryMakePreToilReservations")),
+                ("HealthAIUtility.CanRescueNow", AccessTools.Method(typeof(HealthAIUtility), "CanRescueNow")),
+                ("WorkGiver_RescueDowned.ShouldSkip", AccessTools.DeclaredMethod(typeof(WorkGiver_RescueDowned), "ShouldSkip")),
             };
             var bad = targets.Where(t => !IsPatched(t.method)).Select(t => t.name).ToList();
             Assert.True(bad.Count == 0, "not patched by Hospital (or target not found): " + string.Join(", ", bad));

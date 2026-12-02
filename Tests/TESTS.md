@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 198
+Total tests: 203
 
 ## AggressivePatientTests.cs
 
@@ -282,6 +282,16 @@ Total tests: 198
 | PS6 | `BodyTypeRules` | body-type recipes reject the current body type and the wrong gender | a Thin male adult. |  | Make Thin not assignable (current type), Make Fat is, Make BB (female only) is not. | mod PlasteelSurgery |
 | PS7 | `BodyTypeNotForChildren` | body-type recipes are never assigned to a child | a child (generated at age 8; the test fails if the game gives an adult stage). |  | no body-type recipe is assignable, although the Plasteel worker itself would accept them. | mod PlasteelSurgery, dlc Ludeon.RimWorld.Biotech |
 | PS9 | `NoImpossibleBill` | AddRandomSurgeryBill adds no bill when the only candidates are impossible for the pawn | a Beautiful pawn and every recipe except Increase Beauty refused (list swapped, restored in cleanup). | AddRandomSurgeryBill runs. | it returns true (caller falls back to wounds), adds no bill and sets no pending flag. | mod PlasteelSurgery |
+
+## RescueTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| Rescue1 | `ColonistCanRescuePatient` | a player colonist may rescue a downed registered patient without a forced order | a colonist and a registered downed patient (visitor faction). | HealthAIUtility.CanRescueNow runs without force (as WorkGiver_RescueDowned does). | it returns true. |  |
+| Rescue2 | `CanRescueNowUnchangedForOthers` | CanRescueNow stays false for downed non-patient guests and for non-player rescuers | a colonist, a downed visitor that is NOT registered, a downed registered patient and a rescuer from a hostile non-player faction. | CanRescueNow runs without force. | the non-patient stays false (vanilla) and a non-player rescuer may not rescue the patient. |  |
+| Rescue3 | `ShouldSkipFalseForDownedPatient` | WorkGiver_RescueDowned.ShouldSkip is false while a downed patient is out of bed | a colonist and a registered downed patient lying out of bed. | WorkGiver_RescueDowned.ShouldSkip is evaluated for the colonist. | it is false (the work giver is not skipped). |  |
+| Rescue4 | `WorkGiverJobTargetsBestBed` | Doctor rescue job carries the downed patient to the need-best hospital bed | a colonist, a downed registered patient and two hospital beds. | DoctorRescue HasJobOnThing / JobOnThing run for the colonist and the patient. | a Rescue job targets the patient (A) and the bed SelectBed picks (B). |  |
+| Rescue5 | `AnimalRescuesPatient` | a Rescue-trained animal gets a job to carry a downed patient to the need-best hospital bed | a player-owned animal that learned Rescue next to a downed registered patient, and two hospital beds. | JobGiver_RescueNearby.TryGiveJob runs for the animal (via reflection; the think tree needs a running game). | a Rescue job targets the patient and the bed SelectBed picks. |  |
 
 ## VanillaCompatTests.cs
 

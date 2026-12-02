@@ -118,6 +118,11 @@ therefore starts with the standard policies. A default stored in the save is app
 - A drug or food policy that was deleted after the default was saved is left empty (food: the
   default food policy).
 
+### Rescuing downed patients
+Downed patients are carried to a hospital bed automatically. Colonists with the Doctor work
+type and animals trained in Rescue treat them like downed colonists, and the bed is chosen the
+same way as for any patient (see Optimal bed choice). No setting.
+
 ### Failed surgery
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
 added again.

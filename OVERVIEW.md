@@ -56,6 +56,11 @@ left. If it runs out, they wake up berserk.
   - sick patients: the fastest immunity gain,
   - others: the best tend quality.
 
+### Downed patients
+A patient who is downed outside a bed (for example a sedated aggressive patient) is carried to
+the best hospital bed for their needs by a colonist with the Doctor work type, or by an animal
+trained in Rescue. No manual Rescue order is needed.
+
 ### Patient landing spot
 Build a **Patient landing spot** to choose where the drop pods land. Optional larger cosmetic
 **patient landing pads** (3x3 and 5x5, nine designs) are in the same Architect > Misc menu; patients land on the
