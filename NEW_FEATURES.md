@@ -127,6 +127,15 @@ same way as for any patient (see Optimal bed choice). No setting.
 After a failed operation the patient stays to recover instead of leaving, so the surgery can be
 added again.
 
+### Traders and visitors at MedPods
+
+With MedPod active, traders and visitors that use a guest-allowed MedPod no longer go to it one at
+a time from their camp. Up to three of them wait next to a busy pod. They do not start a pod trip
+when tired, hungry, short on time, on the way in or while leaving. The caravan's departure waits
+briefly (at most about 2500 ticks) for a pawn lying in the pod, but not when the trader is dismissed.
+Pack animals and chattel stay at the camp while the trader is at the pod, and the trader cannot be
+traded with while lying in a pod. There is no setting for it.
+
 ---
 
 ## Compatibility with other mods
