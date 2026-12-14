@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Hospital;
+using HarmonyLib;
 using Hospital.Compat;
 using Hospital.Utilities;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace HospitalTests
 {
@@ -31,6 +34,81 @@ namespace HospitalTests
             Assert.NotNull(comp, "MedPod bed has no CompHospitalBed");
             Assert.False(comp.Hospital, "a new MedPod bed must not be in hospital mode");
             Assert.False(comp.Surgery, "a new MedPod bed must not be a surgery bed");
+        }
+
+        // Given: MedPod active and the visitor handling started (KI3).
+        // When:  the Harmony patch info of the MedPod job giver and of the vanilla targets is read.
+        // Then:  each carries a Hospital patch (the giver prefix and postfix, lord transition check, escort follow, trade check).
+        [HospitalTest("MP4: the MedPod visitor patches are applied (job giver, lord transition, escort follow, trade check)", RequiresMod = SupportedMods.MedPod)]
+        public static void VisitorPatchesApplied(TestContext ctx)
+        {
+            Assert.True(MedPodVisitorPatch.Enabled, "MedPodVisitorPatch is not enabled (see the info line in the log)");
+            var giver = AccessTools.TypeByName("MedPod.JobGiver_PatientGoToMedPod")?.GetMethod("TryGiveJob", AccessTools.all);
+            Assert.NotNull(giver, "MedPod job giver not found");
+            var targets = new List<(string name, MethodBase method, bool needsPrefix, bool needsPostfix)>
+            {
+                ("MedPod JobGiver_PatientGoToMedPod.TryGiveJob", giver, true, true),
+                ("Transition.CheckSignal", AccessTools.Method(typeof(Transition), "CheckSignal"), true, false),
+                ("JobGiver_AIFollowPawn.TryGiveJob", AccessTools.Method(typeof(JobGiver_AIFollowPawn), "TryGiveJob"), true, false),
+                ("Pawn_TraderTracker.CanTradeNow", AccessTools.PropertyGetter(typeof(Pawn_TraderTracker), "CanTradeNow"), false, true),
+            };
+            var bad = new List<string>();
+            foreach (var t in targets)
+            {
+                var info = t.method == null ? null : Harmony.GetPatchInfo(t.method);
+                var id = HospitalMod.harmonyInstance.Id;
+                if (info == null || (t.needsPrefix && !info.Prefixes.Any(p => p.owner == id)) || (t.needsPostfix && !info.Postfixes.Any(p => p.owner == id))) bad.Add(t.name);
+            }
+            Assert.True(bad.Count == 0, "not patched by Hospital: " + string.Join(", ", bad));
+        }
+
+        // Given: stay toil with 20000 ticks left, rested and fed pawn, a trip estimate of 3000.
+        // When:  the rules are asked about a trip and about joining the queue.
+        // Then:  both are allowed.
+        [HospitalTest("MP5: MedPod visitor rules allow a trip and the queue for a rested, fed visitor with time left", RequiresMod = SupportedMods.MedPod)]
+        public static void VisitorRulesAllow(TestContext ctx)
+        {
+            Assert.True(MedPodVisitorRules.AllowTrip(false, 20000, RestCategory.Rested, HungerCategory.Fed, 3000), "trip");
+            Assert.True(MedPodVisitorRules.AllowQueue(false, 20000, RestCategory.Rested, HungerCategory.Fed, 3000), "queue");
+        }
+
+        // Given: a visitor lord that is leaving (rule A) or has no timed exit from its current toil (rule E: travelling in, attacked caravan).
+        // When:  the rules are asked about a trip and the queue.
+        // Then:  both are refused, even for a rested, fed pawn with plenty of time.
+        [HospitalTest("MP6: MedPod visitor rules refuse trips and queue while leaving or outside the stay toil", RequiresMod = SupportedMods.MedPod)]
+        public static void VisitorRulesLeavingAndNoStay(TestContext ctx)
+        {
+            Assert.False(MedPodVisitorRules.AllowTrip(true, 20000, RestCategory.Rested, HungerCategory.Fed, 0), "trip while leaving");
+            Assert.False(MedPodVisitorRules.AllowQueue(true, 20000, RestCategory.Rested, HungerCategory.Fed, 0), "queue while leaving");
+            Assert.False(MedPodVisitorRules.AllowTrip(false, null, RestCategory.Rested, HungerCategory.Fed, 0), "trip without timed exit");
+            Assert.False(MedPodVisitorRules.AllowQueue(false, null, RestCategory.Rested, HungerCategory.Fed, 0), "queue without timed exit");
+        }
+
+        // Given: tired or very hungry pawns (rule B), a Hungry pawn (rule B2), and a time budget shorter than the trip (rule C).
+        // When:  the rules are asked about a trip and the queue.
+        // Then:  Tired and UrgentlyHungry block both; Hungry blocks only the queue; too little time blocks both; exactly enough time passes.
+        [HospitalTest("MP7: MedPod visitor rules by rest, hunger and time budget (trip vs queue thresholds)", RequiresMod = SupportedMods.MedPod)]
+        public static void VisitorRulesNeedsAndBudget(TestContext ctx)
+        {
+            Assert.False(MedPodVisitorRules.AllowTrip(false, 20000, RestCategory.Tired, HungerCategory.Fed, 0), "trip, Tired");
+            Assert.False(MedPodVisitorRules.AllowQueue(false, 20000, RestCategory.Tired, HungerCategory.Fed, 0), "queue, Tired");
+            Assert.False(MedPodVisitorRules.AllowTrip(false, 20000, RestCategory.Rested, HungerCategory.UrgentlyHungry, 0), "trip, UrgentlyHungry");
+            Assert.False(MedPodVisitorRules.AllowQueue(false, 20000, RestCategory.Rested, HungerCategory.UrgentlyHungry, 0), "queue, UrgentlyHungry");
+            Assert.True(MedPodVisitorRules.AllowTrip(false, 20000, RestCategory.Rested, HungerCategory.Hungry, 0), "trip, Hungry");
+            Assert.False(MedPodVisitorRules.AllowQueue(false, 20000, RestCategory.Rested, HungerCategory.Hungry, 0), "queue, Hungry");
+            Assert.False(MedPodVisitorRules.AllowTrip(false, 2999, RestCategory.Rested, HungerCategory.Fed, 3000), "trip, too little time");
+            Assert.False(MedPodVisitorRules.AllowQueue(false, 0, RestCategory.Rested, HungerCategory.Fed, 3000), "queue, no time left (hold)");
+            Assert.True(MedPodVisitorRules.AllowTrip(false, 3000, RestCategory.Rested, HungerCategory.Fed, 3000), "trip, exactly enough time");
+        }
+
+        // Given: the trip estimate. When: it is computed for 0 and 2 pawns ahead. Then: it grows by one treatment margin per pawn ahead and includes the round trip.
+        [HospitalTest("MP8: MedPod visitor trip estimate = round trip with path padding + treatment margin per pawn ahead", RequiresMod = SupportedMods.MedPod)]
+        public static void VisitorTripEstimate(TestContext ctx)
+        {
+            var none = MedPodVisitorRules.EstimateTripTicks(10f, 13f, 0);
+            var two = MedPodVisitorRules.EstimateTripTicks(10f, 13f, 2);
+            Assert.Equal((int)(2f * 10f * 13f * MedPodVisitorRules.PathFactor) + MedPodVisitorRules.TreatmentMarginTicks, none, "no queue");
+            Assert.Equal(none + 2 * MedPodVisitorRules.TreatmentMarginTicks, two, "two ahead");
         }
 
         // Given: vanilla beds (and a null def). Then: never treated as MedPods, with or without the mod.

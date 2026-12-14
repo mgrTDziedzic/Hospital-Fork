@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 203
+Total tests: 208
 
 ## AggressivePatientTests.cs
 
@@ -240,6 +240,11 @@ Total tests: 203
 | ID | Method | Description | Given | When | Then | Requires |
 |---|---|---|---|---|---|---|
 | MP1 | `MedPodBedDetected` | a MedPod bed is detected by class; a new one starts as a normal bed without surgery | MedPod active. | a MedPod bed is made. | IsMedPodBed is true; the new comp has Hospital and Surgery off. | mod MedPod |
+| MP4 | `VisitorPatchesApplied` | the MedPod visitor patches are applied (job giver, lord transition, escort follow, trade check) | MedPod active and the visitor handling started (KI3). | the Harmony patch info of the MedPod job giver and of the vanilla targets is read. | each carries a Hospital patch (the giver prefix and postfix, lord transition check, escort follow, trade check). | mod MedPod |
+| MP5 | `VisitorRulesAllow` | MedPod visitor rules allow a trip and the queue for a rested, fed visitor with time left | stay toil with 20000 ticks left, rested and fed pawn, a trip estimate of 3000. | the rules are asked about a trip and about joining the queue. | both are allowed. | mod MedPod |
+| MP6 | `VisitorRulesLeavingAndNoStay` | MedPod visitor rules refuse trips and queue while leaving or outside the stay toil | a visitor lord that is leaving (rule A) or has no timed exit from its current toil (rule E: travelling in, attacked caravan). | the rules are asked about a trip and the queue. | both are refused, even for a rested, fed pawn with plenty of time. | mod MedPod |
+| MP7 | `VisitorRulesNeedsAndBudget` | MedPod visitor rules by rest, hunger and time budget (trip vs queue thresholds) | tired or very hungry pawns (rule B), a Hungry pawn (rule B2), and a time budget shorter than the trip (rule C). | the rules are asked about a trip and the queue. | Tired and UrgentlyHungry block both; Hungry blocks only the queue; too little time blocks both; exactly enough time passes. | mod MedPod |
+| MP8 | `VisitorTripEstimate` | MedPod visitor trip estimate = round trip with path padding + treatment margin per pawn ahead | the trip estimate. | it is computed for 0 and 2 pawns ahead. | it grows by one treatment margin per pawn ahead and includes the round trip. | mod MedPod |
 | MP2 | `VanillaBedNotMedPod` | vanilla beds are not MedPod beds | vanilla beds (and a null def). |  | never treated as MedPods, with or without the mod. |  |
 | MP3 | `ThinkTreePatched` | the Patient duty think tree contains JobGiver_PatientGoToMedPod | MedPod active. |  | the Patient duty think tree holds MedPod's patient job giver (Patches/MedPod.xml applied through MayRequireAnyOf). | mod MedPod |
 | FLT1 | `FilterPrefixes` | ModDefFilters match exact prefixes (VREA_, GR_, VDE) and not look-alike names | synthetic defs. |  | exact prefixes match, similar names do not. |  |
