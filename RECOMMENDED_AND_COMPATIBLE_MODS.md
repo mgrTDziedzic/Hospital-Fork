@@ -75,6 +75,23 @@ Support suggested by: Pasaway
 
 Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3484624947)
 
+### Connected Bed
+
+**Paste on a pipe.** A Connected Bed (or a bed connector placed over a bed) feeds the pawn
+lying in it from a Vanilla Nutrient Paste Expanded paste network, with no doctor involved.
+
+What's supported:
+- A patient fed nutrient paste by a Connected Bed is billed for the meal, at the price of a
+  feeding by a doctor.
+- The same goes for the Vanilla Nutrient Paste Expanded dripper next to a bed.
+- A Connected Bed counts as an ordinary hospital bed, so patients can be placed in it.
+- Not covered: blood transfusions from the bed's hemogen network, and the water and
+  bladder handling of Dubs Bad Hygiene, are not billed.
+
+Support suggested by: Pasaway
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2957904090)
+
 ### Reconstructive Surgery
 
 **Scars, mended.** That old gunshot scar that still aches, the burn across the face, the bone

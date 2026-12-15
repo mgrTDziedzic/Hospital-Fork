@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 208
+Total tests: 211
 
 ## AggressivePatientTests.cs
 
@@ -130,6 +130,14 @@ Total tests: 208
 | Story6 | `TranspilerApplied` | the Bio tab transpiler is applied to CharacterCardUtility.DoTopStack | the game is loaded with Hospital. | the Harmony patch info of CharacterCardUtility.DoTopStack is read. | it carries a transpiler owned by Hospital (the anchor call was found); if not, the chip is off (check the log for the info line). |  |
 | Story7 | `NoChipForNonPatient` | the Bio tab chip is not added for non-patients | a spawned non-patient (colonist) and an empty element list. | AddPatientChip is called. | nothing is added. |  |
 | Story8 | `ChipForActivePatient` | the Bio tab chip is added once for an active patient, not for a dismissed one | a spawned pawn registered as an active patient, and a list that already holds one element. | AddPatientChip is called; then the patient is marked Dismissed and it is called again. | exactly one element with a positive width is appended for the active patient, none for the dismissed one. |  |
+
+## ConnectedBedTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| CB1 | `PatchesApplied` | the Connected Bed feed method and Thing.Ingested carry Hospital patches | Connected Bed active, compat started. |  | Hospital patches CompBedConnector.FeedOccupant (scope) and Thing.Ingested. | mod ConnectedBed |
+| CB2 | `PatientFeedBilled` | paste ingested by a patient inside the Connected Bed scope is billed as a feed, outside it is not | a patient, a nutrient paste meal. | it is ingested inside the feed scope, and once outside. | only the scoped ingest adds PriceFeed(meal) to the bill. | mod ConnectedBed |
+| CB3 | `ColonistNotBilled` | paste ingested by a colonist inside the Connected Bed scope is not billed | a colonist (not a patient). | paste is ingested inside the scope. | no exception, nothing registered. | mod ConnectedBed |
 
 ## DeathPenaltyTests.cs
 
