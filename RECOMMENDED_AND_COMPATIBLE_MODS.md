@@ -46,6 +46,10 @@ What's supported:
 - A condition cured by a MedPod counts as treated, and the patient pays for it\*, though for
   now only the minimum rate. Better MedPod treatment pricing is planned.
 - A missing body part regrown by a MedPod counts too.
+- Traders and visitors who use a guest-allowed MedPod queue next to it instead of walking back
+  to their camp, skip it when tired, hungry, leaving or short on time, and their caravan waits
+  briefly for a pawn still in the pod before it leaves. Pack animals stay at the camp, and you
+  cannot trade with a trader while it lies in a pod.
 
 Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2153065191)
 
@@ -70,6 +74,23 @@ What's supported:
 Support suggested by: Pasaway
 
 Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3484624947)
+
+### Connected Bed
+
+**Paste on a pipe.** A Connected Bed (or a bed connector placed over a bed) feeds the pawn
+lying in it from a Vanilla Nutrient Paste Expanded paste network, with no doctor involved.
+
+What's supported:
+- A patient fed nutrient paste by a Connected Bed is billed for the meal, at the price of a
+  feeding by a doctor.
+- The same goes for the Vanilla Nutrient Paste Expanded dripper next to a bed.
+- A Connected Bed counts as an ordinary hospital bed, so patients can be placed in it.
+- Not covered: blood transfusions from the bed's hemogen network, and the water and
+  bladder handling of Dubs Bad Hygiene, are not billed.
+
+Support suggested by: Pasaway
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2957904090)
 
 ### Reconstructive Surgery
 

@@ -120,3 +120,7 @@ English. French, German and Spanish translations are partial.
 ## Compatibility with other mods
 
 Supported, recommended and compatible mods are listed in [RECOMMENDED_AND_COMPATIBLE_MODS.md](RECOMMENDED_AND_COMPATIBLE_MODS.md).
+
+With MedPod, traders and visitors that use a guest-allowed MedPod are handled so the caravan keeps moving:
+they queue next to a busy pod, skip it when tired, hungry, leaving or short on time, and the caravan
+waits briefly for a pawn still in the pod before it leaves.

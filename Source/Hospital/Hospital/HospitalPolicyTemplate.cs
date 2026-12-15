@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Xml;
 using Verse;
 
@@ -100,6 +101,32 @@ namespace Hospital
         {
             base.ExposeData();
             Scribe_Deep.Look(ref DefaultPolicies, "defaultPolicies");
+            Scribe_Collections.Look(ref medPodHolds, "medPodHolds", LookMode.Value, LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.Saving && medPodHolds != null) PruneMedPodHolds();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && medPodHolds == null) medPodHolds = new Dictionary<int, int>();
+        }
+
+        // Ticks a visitor lord's departure was held for a patient in a MedPod (Compat/MedPodVisitorPatch.cs).
+        // Saved, so every client that joins from a save in Multiplayer counts the same.
+        private Dictionary<int, int> medPodHolds = new Dictionary<int, int>();
+
+        public int MedPodHeld(int lordId) => medPodHolds != null && medPodHolds.TryGetValue(lordId, out var n) ? n : 0;
+
+        public void SetMedPodHeld(int lordId, int ticks)
+        {
+            if (medPodHolds == null) medPodHolds = new Dictionary<int, int>();
+            medPodHolds[lordId] = ticks;
+        }
+
+        // Drops entries of lords that no longer exist.
+        private void PruneMedPodHolds()
+        {
+            var alive = new HashSet<int>();
+            foreach (var map in Find.Maps)
+                foreach (var lord in map.lordManager.lords) alive.Add(lord.loadID);
+            var dead = new List<int>();
+            foreach (var id in medPodHolds.Keys) if (!alive.Contains(id)) dead.Add(id);
+            foreach (var id in dead) medPodHolds.Remove(id);
         }
     }
 }

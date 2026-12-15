@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+    <!-- Visitors queueing next to a busy MedPod (Compat/MedPodVisitorPatch.cs). Only used when MedPod is active. -->
+    <JobDef>
+        <defName>Hospital_WaitForMedPod</defName>
+        <driverClass>Hospital.AI.JobDriver_WaitForMedPod</driverClass>
+        <reportString>waiting for MedPod.</reportString>
+        <casualInterruptible>true</casualInterruptible>
+    </JobDef>
+</Defs>

@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 203
+Total tests: 211
 
 ## AggressivePatientTests.cs
 
@@ -131,6 +131,14 @@ Total tests: 203
 | Story7 | `NoChipForNonPatient` | the Bio tab chip is not added for non-patients | a spawned non-patient (colonist) and an empty element list. | AddPatientChip is called. | nothing is added. |  |
 | Story8 | `ChipForActivePatient` | the Bio tab chip is added once for an active patient, not for a dismissed one | a spawned pawn registered as an active patient, and a list that already holds one element. | AddPatientChip is called; then the patient is marked Dismissed and it is called again. | exactly one element with a positive width is appended for the active patient, none for the dismissed one. |  |
 
+## ConnectedBedTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| CB1 | `PatchesApplied` | the Connected Bed feed method and Thing.Ingested carry Hospital patches | Connected Bed active, compat started. |  | Hospital patches CompBedConnector.FeedOccupant (scope) and Thing.Ingested. | mod ConnectedBed |
+| CB2 | `PatientFeedBilled` | paste ingested by a patient inside the Connected Bed scope is billed as a feed, outside it is not | a patient, a nutrient paste meal. | it is ingested inside the feed scope, and once outside. | only the scoped ingest adds PriceFeed(meal) to the bill. | mod ConnectedBed |
+| CB3 | `ColonistNotBilled` | paste ingested by a colonist inside the Connected Bed scope is not billed | a colonist (not a patient). | paste is ingested inside the scope. | no exception, nothing registered. | mod ConnectedBed |
+
 ## DeathPenaltyTests.cs
 
 | ID | Method | Description | Given | When | Then | Requires |
@@ -240,6 +248,11 @@ Total tests: 203
 | ID | Method | Description | Given | When | Then | Requires |
 |---|---|---|---|---|---|---|
 | MP1 | `MedPodBedDetected` | a MedPod bed is detected by class; a new one starts as a normal bed without surgery | MedPod active. | a MedPod bed is made. | IsMedPodBed is true; the new comp has Hospital and Surgery off. | mod MedPod |
+| MP4 | `VisitorPatchesApplied` | the MedPod visitor patches are applied (job giver, lord transition, escort follow, trade check) | MedPod active and the visitor handling started (KI3). | the Harmony patch info of the MedPod job giver and of the vanilla targets is read. | each carries a Hospital patch (the giver prefix and postfix, lord transition check, escort follow, trade check). | mod MedPod |
+| MP5 | `VisitorRulesAllow` | MedPod visitor rules allow a trip and the queue for a rested, fed visitor with time left | stay toil with 20000 ticks left, rested and fed pawn, a trip estimate of 3000. | the rules are asked about a trip and about joining the queue. | both are allowed. | mod MedPod |
+| MP6 | `VisitorRulesLeavingAndNoStay` | MedPod visitor rules refuse trips and queue while leaving or outside the stay toil | a visitor lord that is leaving (rule A) or has no timed exit from its current toil (rule E: travelling in, attacked caravan). | the rules are asked about a trip and the queue. | both are refused, even for a rested, fed pawn with plenty of time. | mod MedPod |
+| MP7 | `VisitorRulesNeedsAndBudget` | MedPod visitor rules by rest, hunger and time budget (trip vs queue thresholds) | tired or very hungry pawns (rule B), a Hungry pawn (rule B2), and a time budget shorter than the trip (rule C). | the rules are asked about a trip and the queue. | Tired and UrgentlyHungry block both; Hungry blocks only the queue; too little time blocks both; exactly enough time passes. | mod MedPod |
+| MP8 | `VisitorTripEstimate` | MedPod visitor trip estimate = round trip with path padding + treatment margin per pawn ahead | the trip estimate. | it is computed for 0 and 2 pawns ahead. | it grows by one treatment margin per pawn ahead and includes the round trip. | mod MedPod |
 | MP2 | `VanillaBedNotMedPod` | vanilla beds are not MedPod beds | vanilla beds (and a null def). |  | never treated as MedPods, with or without the mod. |  |
 | MP3 | `ThinkTreePatched` | the Patient duty think tree contains JobGiver_PatientGoToMedPod | MedPod active. |  | the Patient duty think tree holds MedPod's patient job giver (Patches/MedPod.xml applied through MayRequireAnyOf). | mod MedPod |
 | FLT1 | `FilterPrefixes` | ModDefFilters match exact prefixes (VREA_, GR_, VDE) and not look-alike names | synthetic defs. |  | exact prefixes match, similar names do not. |  |

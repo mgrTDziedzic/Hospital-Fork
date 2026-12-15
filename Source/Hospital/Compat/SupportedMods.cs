@@ -15,6 +15,8 @@ public static class SupportedMods
         public const string EnemySelfPreservation = "EnemySelfPreservation";
         public const string IVDrugInfuser = "IVDrugInfuser";
         public const string ReconstructiveSurgery = "ReconstructiveSurgery";
+        public const string ConnectedBed = "ConnectedBed";
+        public const string VNPE = "VNPE";
 
         private class Entry
         {
@@ -30,6 +32,8 @@ public static class SupportedMods
                 { EnemySelfPreservation, new Entry { Name = "Enemy Self Preservation", Ids = new[] { "Mlie.EnemySelfPreservation" } } },
                 { IVDrugInfuser, new Entry { Name = "IV Drug Infuser", Ids = new[] { "akaster.ivdruginfuser" } } },
                 { ReconstructiveSurgery, new Entry { Name = "Reconstructive Surgery", Ids = new[] { "pineapplelemonade67.reconstructivesurgery" } } },
+                { ConnectedBed, new Entry { Name = "Connected Bed", Ids = new[] { "zed.0xff.VNPE.ConnectedBed" } } },
+                { VNPE, new Entry { Name = "Vanilla Nutrient Paste Expanded", Ids = new[] { "VanillaExpanded.VNutrientE" } } },
         };
 
         private static readonly Dictionary<string, string> Detected = new Dictionary<string, string>();
