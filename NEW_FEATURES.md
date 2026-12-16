@@ -64,6 +64,16 @@ Deaths caused by raiders, wild or manhunting animals, mechs or the environment c
 On: every patient death costs goodwill. A patient who bleeds out after an animal attack has no killer attached
 and still counts.
 
+### Patient arrival rate
+New mod setting "Patient arrival rate", first in the Difficulty section (1% to 100% in 1% steps, default 100%). It scales
+how often new patients arrive. At 100% and 20 or more free medical beds, about 8-9 patients arrive per day on average,
+only during opening hours; fewer free beds lower the rate. Arrivals stay random, so some days may have none. The
+rate no longer differs between odd and even days (same average as before). Mass casualty events are not affected.
+
+### Maximum patient bill
+New mod setting "Maximum patient bill", under the silver multiplier in the Economy section (1000 to 10000 in steps of
+100, default 4000). It is the highest amount of silver one patient can be billed and pay, after the silver multiplier.
+
 ### Patient landing pad variants
 Besides the default 1x1 patient landing spot, Architect > Misc has a **patient landing pads** group with larger,
 purely cosmetic variants: 3x3 and 5x5 in nine designs (tribal, industrial, spacer, field tarp, mechanoid, royal,

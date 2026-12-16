@@ -12,6 +12,8 @@ public class Settings : ModSettings
     // Display only: the backstory is always generated at arrival (MP: settings are per client, RNG use must not depend on them).
     public bool ShowPatientBackstories = true;
     public float SilverMultiplier = 1f;
+    // Highest bill (and payout, in silver) of one patient.
+    public int MaxPatientBill = 4000;
     // Id of the billing ruleset (see Billing/BillingRulesets.cs). "Original" = the billing of Hospital (Fork) 3.0.x.
     public string BillingRulesetId = OriginalRuleset.RulesetId;
     // Dev mode only: a second ruleset whose prices are written to the log next to the real ones. Empty = off. Never changes a bill.
@@ -27,12 +29,15 @@ public class Settings : ModSettings
     public int SurgeryFailGoodwillPenalty = 1;
     // Hours an aggressive patient stays sedated after arrival (aggressive patients challenge).
     public float SedationHours = 8f;
+    // Multiplier on the base patient arrival chance (IncidentScheduler), 1% to 100%.
+    public float PatientArrivalRate = 1f;
     public float DiseaseSeverityMultiplier = 1f;
     public float WoundSeverityMultiplier = 1f;
 
     public override void ExposeData()
     {
         Scribe_Values.Look(ref SilverMultiplier, "silverMultiplier", 1f);
+        Scribe_Values.Look(ref MaxPatientBill, "maxPatientBill", 4000);
         Scribe_Values.Look(ref BillingRulesetId, "billingRulesetId", OriginalRuleset.RulesetId);
         Scribe_Values.Look(ref BillingCompareRulesetId, "billingCompareRulesetId", "");
         Scribe_Values.Look(ref EnableLandingSpotVariants, "enableLandingSpotVariants", true);
@@ -44,6 +49,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref PenalizeNonPlayerDeaths, "penalizeNonPlayerDeaths", false);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
         Scribe_Values.Look(ref SedationHours, "sedationHours", 8f);
+        Scribe_Values.Look(ref PatientArrivalRate, "patientArrivalRate", 1f);
         Scribe_Values.Look(ref DiseaseSeverityMultiplier, "diseaseSeverityMultiplier", 1f);
         Scribe_Values.Look(ref WoundSeverityMultiplier, "woundSeverityMultiplier", 1f);
         base.ExposeData();
@@ -67,12 +73,21 @@ public class Settings : ModSettings
         listingStandard.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, SilverMultiplier.ToString("0%"), 0f, 2f,
             "SilverMultiplierTooltip".Translate());
 
+        float maxBill = MaxPatientBill;
+        listingStandard.SliderLabeled("MaxPatientBill".Translate(), ref maxBill, maxBill.ToString("0"), 1000f, 10000f,
+            "MaxPatientBillTooltip".Translate());
+        MaxPatientBill = Mathf.Clamp(Mathf.RoundToInt(maxBill / 100f) * 100, 1000, 10000);
+
         DoBillingRulesetSettings(listingStandard);
 
         listingStandard.GapLine();
         Text.Font = GameFont.Medium;
         listingStandard.Label("DifficultySettings".Translate());
         Text.Font = GameFont.Small;
+
+        listingStandard.SliderLabeled("PatientArrivalRate".Translate(), ref PatientArrivalRate, PatientArrivalRate.ToString("0%"), 0.01f, 1f,
+            "PatientArrivalRateTooltip".Translate());
+        PatientArrivalRate = Mathf.Clamp(Mathf.Round(PatientArrivalRate * 100f) / 100f, 0.01f, 1f);
 
         listingStandard.SliderLabeled("GoodwillGainMultiplier".Translate(), ref GoodwillGainMultiplier, GoodwillGainMultiplier.ToString("0%"), 0f, 3f,
             "GoodwillGainMultiplierTooltip".Translate());
@@ -147,6 +162,7 @@ public class Settings : ModSettings
         ShowPatientBackstories = true;
         EnableLandingSpotVariants = true;
         SilverMultiplier = 1f;
+        MaxPatientBill = 4000;
         BillingRulesetId = OriginalRuleset.RulesetId;
         BillingCompareRulesetId = "";
         GoodwillGainMultiplier = 1f;
@@ -154,6 +170,7 @@ public class Settings : ModSettings
         PenalizeNonPlayerDeaths = false;
         SurgeryFailGoodwillPenalty = 1;
         SedationHours = 8f;
+        PatientArrivalRate = 1f;
         DiseaseSeverityMultiplier = 1f;
         WoundSeverityMultiplier = 1f;
     }

@@ -170,12 +170,13 @@ namespace HospitalTests
             AssertBill(100f, SurgeryBill(ctx, Recipe(20000f, 0)), "maximum");
         }
 
-        // Given: a patient with bill 3990.
+        // Given: MaxPatientBill 4000 and a patient with bill 3990.
         // When:  100 is added through AddToBill and through AddSurgeryBill; then a negative amount is added.
         // Then:  the bill is capped at 4000 and never drops below 0.
         [HospitalTest("Bill7: the bill is clamped to 0..4000 by both add paths")]
         public static void BillCap(TestContext ctx)
         {
+            PinMaxBill(ctx, 4000);
             var hospital = VanillaCompatTests.HospitalOf(ctx);
             var patient = VanillaCompatTests.Visitor(ctx, false);
             var data = VanillaCompatTests.Register(ctx, patient, 3990f);
@@ -206,6 +207,34 @@ namespace HospitalTests
             Assert.Equal(Find.TickManager.TicksGame, data.SurgeryFailedTick, "SurgeryFailedTick");
         }
 
+        // Given: MaxPatientBill 10000 and a patient with bill 9990.
+        // When:  100 is added through AddToBill and through AddSurgeryBill.
+        // Then:  the bill is capped at 10000 (the MaxPatientBill setting), not at 4000.
+        [HospitalTest("Bill7b: the bill cap follows the MaxPatientBill setting")]
+        public static void BillCapSetting(TestContext ctx)
+        {
+            PinMaxBill(ctx, 10000);
+            var hospital = VanillaCompatTests.HospitalOf(ctx);
+            var patient = VanillaCompatTests.Visitor(ctx, false);
+            var data = VanillaCompatTests.Register(ctx, patient, 9990f);
+            patient.AddToBill(hospital, 100f);
+            AssertBill(10000f, data.Bill, "AddToBill cap");
+            data.Bill = 9990f;
+            hospital.AddSurgeryBill(patient, 100f);
+            AssertBill(10000f, data.Bill, "AddSurgeryBill cap");
+            data.Bill = 5000f;
+            patient.AddToBill(hospital, 100f);
+            AssertBill(5100f, data.Bill, "no cap below the limit");
+        }
+
+        private static void PinMaxBill(TestContext ctx, int value)
+        {
+            var settings = HospitalMod.Settings;
+            int old = settings.MaxPatientBill;
+            settings.MaxPatientBill = value;
+            ctx.OnCleanup(() => settings.MaxPatientBill = old);
+        }
+
         // Given: a patient with bill 100 and SilverMultiplier 0.5, 1 and 2.
         // When:  the expected payout is calculated.
         // Then:  it is 50, 100 and 200.
@@ -230,13 +259,14 @@ namespace HospitalTests
             return map.listerThings.ThingsOfDef(ThingDefOf.Silver).Sum(t => (float)t.stackCount);
         }
 
-        // Given: a registered patient with bill 100 (multiplier 0.5, 1, 2) and one with bill 3000 (multiplier 2).
+        // Given: MaxPatientBill 4000, a registered patient with bill 100 (multiplier 0.5, 1, 2) and one with bill 3000 (multiplier 2).
         // When:  the patient leaves (PatientLeaves).
         // Then:  the silver placed is 50, 100, 200, and 4000 for the large bill (payout clamped at 4000).
         [HospitalTest("Bill10: PatientLeaves places bill * multiplier silver, clamped at 4000")]
         public static void PatientLeavesPayout(TestContext ctx)
         {
             VanillaCompatTests.ProtectGoodwill(ctx);
+            PinMaxBill(ctx, 4000);
             var settings = HospitalMod.Settings;
             float old = settings.SilverMultiplier;
             ctx.OnCleanup(() => settings.SilverMultiplier = old);
