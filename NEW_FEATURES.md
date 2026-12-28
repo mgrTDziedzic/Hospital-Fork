@@ -72,7 +72,9 @@ rate no longer differs between odd and even days (same average as before). Mass 
 
 ### Maximum patient bill
 New mod setting "Maximum patient bill", under the silver multiplier in the Economy section (1000 to 10000 in steps of
-100, default 4000). It is the highest amount of silver one patient can be billed and pay, after the silver multiplier.
+100, default 4000). It sets the highest bill one patient can get, in silver. The limit applies to the bill before the silver
+multiplier and to the silver paid after it. With a multiplier below 100%, a patient therefore pays at most the limit
+times the multiplier. Example: with a limit of 10000 and a multiplier of 50%, a patient pays at most 5000 silver.
 
 ### Patient landing pad variants
 Besides the default 1x1 patient landing spot, Architect > Misc has a **patient landing pads** group with larger,

@@ -92,7 +92,7 @@
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Multiplies the amount patients pay for treatment.\n\nDefault: 100%</SilverMultiplierTooltip>
     <MaxPatientBill>Maximum patient bill</MaxPatientBill>
-    <MaxPatientBillTooltip>The highest amount of silver one patient can be billed and pay, after the silver multiplier.\n\nDefault: 4000</MaxPatientBillTooltip>
+    <MaxPatientBillTooltip>The highest bill one patient can get, in silver. The limit applies to the bill before the silver multiplier and to the silver paid after it. With a multiplier below 100%, a patient therefore pays at most the limit times the multiplier.\n\nDefault: 4000</MaxPatientBillTooltip>
     <HospitalBillingRuleset>Billing ruleset</HospitalBillingRuleset>
     <HospitalBillingRulesetTooltip>Chooses the rules used to price treatment, pay out silver and award goodwill. "Original" is the billing of Hospital (Fork) 3.0.x.\n\nChange the ruleset only when there are no patients in the hospital: a bill that was started under one ruleset is finished under the other.\n\nDefault: Original</HospitalBillingRulesetTooltip>
     <HospitalBillingRuleset_Original>Original</HospitalBillingRuleset_Original>
