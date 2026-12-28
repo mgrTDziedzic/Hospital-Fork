@@ -4,6 +4,11 @@ Changes made in this fork ([mgrTDziedzic/Hospital-Fork](https://github.com/mgrTD
 relative to the original [Hospital](https://github.com/tomvd/Hospital) by Adamas (tomvd).
 Original code is © its author, licensed under GPLv3; modifications are © mgrTDziedzic, also GPLv3.
 
+## 3.5.1
+- Mod setting "Patient arrival rate": the range is 1% to 300% (was 1% to 100%). The default (100%) and the arrival rate at 100% are unchanged; at 300% and 20 or more free medical beds, about 26 patients a day arrive on average. The limits are now the constants `Settings.MinPatientArrivalRate` and `Settings.MaxPatientArrivalRate`, used by the slider and `IncidentSchedule/IncidentScheduler.cs`. Keyed `PatientArrivalRateTooltip` (1.6 and 1.7) describes values above 100%.
+- Mod setting "Maximum patient bill": the slider has one position past 10000, "Unlimited", stored in `maxPatientBill` as `Settings.UnlimitedPatientBill` (`int.MaxValue`). `BillingRuleset.BillCap` and `FinalPayout` read the new `Settings.EffectiveMaxPatientBill`, so no limit applies at that position. The range 1000 to 10000, the default (4000) and existing saved values are unchanged. The slider limits are now constants in `Settings`. New Keyed `HospitalMaxPatientBillUnlimited`; `MaxPatientBillTooltip` reworded (1.6 and 1.7).
+- Tests: new test `Bill7c` (no bill or payout limit at Unlimited).
+
 ## 3.5.0
 - New mod setting "Patient arrival rate" (Difficulty section, `Settings.PatientArrivalRate`, saved as `patientArrivalRate`, 1% to 100% in 1% steps, default 100%): multiplies the chance that a regular patient arrives (`IncidentSchedule/IncidentScheduler.cs`). Keyed `PatientArrivalRate`, `PatientArrivalRateTooltip` (1.6 and 1.7). Arrivals stay random; mass casualty events are not affected.
 - The arrival chance per roll (every 42 ticks) is now one constant, 0.6% (`BaseArrivalChancePerMinute`), instead of 0.4% on odd days and 0.8% on even days. The average rate is the same as before; it no longer alternates by day parity. The free-beds factor is unchanged.

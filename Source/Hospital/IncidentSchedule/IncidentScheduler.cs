@@ -31,8 +31,9 @@ public class IncidentScheduler : MapComponent
         {
             int freebeds = map.GetComponent<HospitalMapComponent>().FreeMedicalBeds();
             // every ingame minute there is a chance of patients arriving minute
-            // Base chance per roll (every 42 ticks), scaled by the PatientArrivalRate setting (1%..100%, clamped against hand-edited configs).
-            float baseChance = BaseArrivalChancePerMinute * Mathf.Clamp(HospitalMod.Settings.PatientArrivalRate, 0.01f, 1f);
+            // Base chance per roll (every 42 ticks), scaled by the PatientArrivalRate setting (1%..300%, clamped against hand-edited configs).
+            float baseChance = BaseArrivalChancePerMinute * Mathf.Clamp(HospitalMod.Settings.PatientArrivalRate,
+                Settings.MinPatientArrivalRate, Settings.MaxPatientArrivalRate);
 
             baseChance *= Mathf.InverseLerp(0, 20, freebeds); // the more free beds, the higher the chance of patients
             

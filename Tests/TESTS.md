@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 212
+Total tests: 213
 
 ## AggressivePatientTests.cs
 
@@ -79,6 +79,7 @@ Total tests: 212
 | Bill7 | `BillCap` | the bill is clamped to 0..4000 by both add paths | MaxPatientBill 4000 and a patient with bill 3990. | 100 is added through AddToBill and through AddSurgeryBill; then a negative amount is added. | the bill is capped at 4000 and never drops below 0. |  |
 | Bill8 | `FailedSurgeryResets` | a failed surgery resets the bill to 0 | a registered patient with bill 50 and a failed surgery. | HospitalMapComponent.SurgeryFailed runs. | the bill is 0 and SurgeryFailedTick is the current tick. |  |
 | Bill7b | `BillCapSetting` | the bill cap follows the MaxPatientBill setting | MaxPatientBill 10000 and a patient with bill 9990. | 100 is added through AddToBill and through AddSurgeryBill. | the bill is capped at 10000 (the MaxPatientBill setting), not at 4000. |  |
+| Bill7c | `BillUnlimited` | an Unlimited maximum bill limits neither the bill nor the payout | MaxPatientBill Unlimited, SilverMultiplier 1 and a registered patient with bill 9990. | 100 is added through AddToBill and through AddSurgeryBill, then the patient leaves (PatientLeaves). | the bill is 10190 and 10190 silver is placed. |  |
 | Bill9 | `PayoutMultiplier` | payout is bill * SilverMultiplier | a patient with bill 100 and SilverMultiplier 0.5, 1 and 2. | the expected payout is calculated. | it is 50, 100 and 200. |  |
 | Bill10 | `PatientLeavesPayout` | PatientLeaves places bill * multiplier silver, clamped at 4000 | MaxPatientBill 4000, a registered patient with bill 100 (multiplier 0.5, 1, 2) and one with bill 3000 (multiplier 2). | the patient leaves (PatientLeaves). | the silver placed is 50, 100, 200, and 4000 for the large bill (payout clamped at 4000). |  |
 | Bill11 | `GoodwillBands` | goodwill by patient rating band, scaled by GoodwillGainMultiplier | a patient whose mood rose by 1.0, 0.2429, 0.2143 and 0.1857 since arrival (score 3.5, 0.85, 0.75, 0.65). | goodwill is calculated with GoodwillGainMultiplier 1 and 2. | base goodwill is 5, 4, 3 and 2 (x multiplier, rounded). |  |

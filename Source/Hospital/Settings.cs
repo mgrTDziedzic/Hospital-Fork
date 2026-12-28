@@ -12,8 +12,14 @@ public class Settings : ModSettings
     // Display only: the backstory is always generated at arrival (MP: settings are per client, RNG use must not depend on them).
     public bool ShowPatientBackstories = true;
     public float SilverMultiplier = 1f;
-    // Highest bill (and payout, in silver) of one patient.
+    // Highest bill (and payout, in silver) of one patient: MinPatientBillLimit..MaxPatientBillLimit or UnlimitedPatientBill.
+    public const int MinPatientBillLimit = 1000;
+    public const int MaxPatientBillLimit = 10000;
+    public const int PatientBillLimitStep = 100;
+    public const int UnlimitedPatientBill = int.MaxValue;
     public int MaxPatientBill = 4000;
+    // The limit to apply to amounts; billing code reads this, not MaxPatientBill.
+    public float EffectiveMaxPatientBill => MaxPatientBill == UnlimitedPatientBill ? float.MaxValue : MaxPatientBill;
     // Id of the billing ruleset (see Billing/BillingRulesets.cs). "Original" = the billing of Hospital (Fork) 3.0.x.
     public string BillingRulesetId = OriginalRuleset.RulesetId;
     // Dev mode only: a second ruleset whose prices are written to the log next to the real ones. Empty = off. Never changes a bill.
@@ -29,7 +35,9 @@ public class Settings : ModSettings
     public int SurgeryFailGoodwillPenalty = 1;
     // Hours an aggressive patient stays sedated after arrival (aggressive patients challenge).
     public float SedationHours = 8f;
-    // Multiplier on the base patient arrival chance (IncidentScheduler), 1% to 100%.
+    // Multiplier on the base patient arrival chance (IncidentScheduler), 1% to 300%.
+    public const float MinPatientArrivalRate = 0.01f;
+    public const float MaxPatientArrivalRate = 3f;
     public float PatientArrivalRate = 1f;
     public float DiseaseSeverityMultiplier = 1f;
     public float WoundSeverityMultiplier = 1f;
@@ -73,10 +81,14 @@ public class Settings : ModSettings
         listingStandard.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, SilverMultiplier.ToString("0%"), 0f, 2f,
             "SilverMultiplierTooltip".Translate());
 
-        float maxBill = MaxPatientBill;
-        listingStandard.SliderLabeled("MaxPatientBill".Translate(), ref maxBill, maxBill.ToString("0"), 1000f, 10000f,
+        // The slider has one extra position past the highest amount, meaning no limit.
+        const int unlimitedPosition = MaxPatientBillLimit + PatientBillLimitStep;
+        float billPosition = MaxPatientBill == UnlimitedPatientBill ? unlimitedPosition : Mathf.Min(MaxPatientBill, MaxPatientBillLimit);
+        string billText = billPosition > MaxPatientBillLimit ? "HospitalMaxPatientBillUnlimited".Translate().ToString() : billPosition.ToString("0");
+        listingStandard.SliderLabeled("MaxPatientBill".Translate(), ref billPosition, billText, MinPatientBillLimit, unlimitedPosition,
             "MaxPatientBillTooltip".Translate());
-        MaxPatientBill = Mathf.Clamp(Mathf.RoundToInt(maxBill / 100f) * 100, 1000, 10000);
+        int billLimit = Mathf.RoundToInt(billPosition / PatientBillLimitStep) * PatientBillLimitStep;
+        MaxPatientBill = billLimit > MaxPatientBillLimit ? UnlimitedPatientBill : Mathf.Max(billLimit, MinPatientBillLimit);
 
         DoBillingRulesetSettings(listingStandard);
 
@@ -85,9 +97,9 @@ public class Settings : ModSettings
         listingStandard.Label("DifficultySettings".Translate());
         Text.Font = GameFont.Small;
 
-        listingStandard.SliderLabeled("PatientArrivalRate".Translate(), ref PatientArrivalRate, PatientArrivalRate.ToString("0%"), 0.01f, 1f,
+        listingStandard.SliderLabeled("PatientArrivalRate".Translate(), ref PatientArrivalRate, PatientArrivalRate.ToString("0%"), MinPatientArrivalRate, MaxPatientArrivalRate,
             "PatientArrivalRateTooltip".Translate());
-        PatientArrivalRate = Mathf.Clamp(Mathf.Round(PatientArrivalRate * 100f) / 100f, 0.01f, 1f);
+        PatientArrivalRate = Mathf.Clamp(Mathf.Round(PatientArrivalRate * 100f) / 100f, MinPatientArrivalRate, MaxPatientArrivalRate);
 
         listingStandard.SliderLabeled("GoodwillGainMultiplier".Translate(), ref GoodwillGainMultiplier, GoodwillGainMultiplier.ToString("0%"), 0f, 3f,
             "GoodwillGainMultiplierTooltip".Translate());
