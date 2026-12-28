@@ -1,4 +1,4 @@
-# Hospital in-game tests (dev only, RimWorld 1.6)
+# Hospital in-game tests (dev only, RimWorld 1.6 and 1.7)
 
 ## Install
 RimWorld only scans top-level folders in `Mods`, so the test mod needs its own junction (admin cmd may be needed).
@@ -7,6 +7,7 @@ Replace `<RimWorld>` with your game folder (e.g. `...\steamapps\common\RimWorld`
     mklink /J "<RimWorld>\Mods\Hospital-Tests-dev" "<repo>\Tests\HospitalTests"
 
 Build it: `dotnet build Tests\HospitalTests\Source\HospitalTests.csproj` (output: `Tests\HospitalTests\1.6\Assemblies`).
+There is one test build. RimWorld 1.7 finds no `1.7` folder in the test mod and loads `1.6`, with Hospital's own 1.7 assembly.
 Enable "Hospital Tests (dev)" in the mod list (after Hospital).
 
 ## Test save
@@ -30,7 +31,7 @@ The full list (specific patients, specific mass casualty events, patient distrib
 
 ## Run automatically
 `powershell -File Tests\run-tests.ps1 [-SaveName HospitalTest] [-TimeoutMinutes 10] [-SaveDataFolder <path>] [-GameDir <path>] [-Dotnet <path>]`
-- builds both projects, starts the game with `-hospitaltest=<SaveName>`, which loads the save, runs all tests, writes the results file and quits.
+- builds both projects (Hospital for 1.6 only: on a 1.7 game, build Hospital with `-c Release -p:RwVersion=1.7` first), starts the game with `-hospitaltest=<SaveName>`, which loads the save, runs all tests, writes the results file and quits.
 - exit code 0 = all passed.
 - game folder: `-GameDir`, else the `RIMWORLD_DIR` environment variable, else detected from Steam (all Steam libraries).
 - `dotnet`: `-Dotnet`, else PATH, else the default install location.

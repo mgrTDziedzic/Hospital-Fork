@@ -6,7 +6,7 @@ Generated file, do not edit by hand. Regenerate with:
 
 Source: `[HospitalTest]` attributes and the `// Given: / When: / Then:` comments above each test method in `Tests/HospitalTests/Source/Tests/`.
 
-Total tests: 213
+Total tests: 220
 
 ## AggressivePatientTests.cs
 
@@ -30,6 +30,18 @@ Total tests: 213
 | ID | Method | Description | Given | When | Then | Requires |
 |---|---|---|---|---|---|---|
 | Smoke | `PatientArrivalSmoke` | PatientArrives registers patients with sane PatientData, as guests under a new lord, arriving in drop pods | the hospital is open with a free hospital bed and danger accepted. | the PatientArrives incident is forced. | new patients are registered with sane PatientData, are guests under a new lord and arrive in a drop pod. |  |
+
+## AutoSurgeryPolicyTests.cs
+
+| ID | Method | Description | Given | When | Then | Requires |
+|---|---|---|---|---|---|---|
+| ASP1 | `HarvestRejected` | patients keep amputation of a diseased part, organ harvesting is rejected | a patient with a healthy lung and a kidney with a carcinoma. | removal of both is filtered. | the healthy lung (harvest) is rejected, the sick kidney (amputation) is kept. |  |
+| ASP2 | `VitalOrganKept` | the last vital organ of a patient is never removed | a patient with both lungs diseased, and a diseased liver. | their removal is filtered. | one lung is accepted (not both), the liver is rejected. |  |
+| ASP3 | `NoDowngrade` | a worse part never replaces a healthy or better part of a patient | a patient with one healthy leg and one missing leg. | peg legs for both are filtered; then the patient gets a bionic leg and the peg leg is filtered again. | only the missing leg is accepted; a peg leg never replaces the bionic leg. |  |
+| ASP4 | `LimitsAndExecution` | patient orders stop at 10 bills, for discharged patients and for executions | a patient with one free slot below the bill limit and two diseased lungs/kidneys; an execution recipe. | they are filtered, again with a full stack, and after the patient is discharged. | one part, then none; the execution is never allowed. |  |
+| ASP5 | `SettingResolves` | the map setting follows a renamed policy and drops a deleted one, also when its id is reused | a map policy. | it is renamed; then deleted and another policy takes its id. | the rename is followed; after the delete nothing is selected. | mod AutoSurgeryPolicy |
+| ASP6 | `PatientsProcessed` | active patients are processed with the map's policy, only when one is picked | a patient and a colonist. | no map policy, then one is picked. | the patient is processed only with a policy, once, and gets it; the colonist's policy is unchanged. | mod AutoSurgeryPolicy |
+| ASP7 | `PartsLimitedAndForgotten` | the mod's own part list is limited for patients and their entries are removed on leaving | a patient and a removal rule; a "last ordered" entry of the patient. | the mod asks for the orderable parts; then the patient leaves. | a healthy organ is not offered; the entry is removed. | mod AutoSurgeryPolicy |
 
 ## BackstoryTests.cs
 

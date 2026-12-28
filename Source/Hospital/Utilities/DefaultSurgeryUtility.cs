@@ -61,6 +61,13 @@ public static class DefaultSurgeryUtility
         private static Rejection RecipeRejection(Pawn pawn, RecipeDef recipe, List<RecipeDef> candidates)
         {
                 if (recipe == null || !candidates.Contains(recipe)) return Rejection.NotCandidate;
+                return FeasibilityRejection(pawn, recipe);
+        }
+
+        // Research, a colonist with the skill, ingredients and the worker's CompletableEver (no candidate list, no bills).
+        // Also used for Auto Surgery Policy orders on patients.
+        public static Rejection FeasibilityRejection(Pawn pawn, RecipeDef recipe)
+        {
                 if (!recipe.AvailableNow) return Rejection.Research;
                 var map = SurgeryUtility.MapStageRejection(pawn.Map, recipe);
                 if (map == SurgeryUtility.SurgeryFilter.Skill) return Rejection.Skill;
@@ -123,6 +130,12 @@ public static class DefaultSurgeryUtility
         // The stock must cover this bill plus the bills already queued on this patient and on the other active patients.
         private static bool HasEnoughStock(Pawn pawn, HospitalMapComponent hospital, RecipeDef recipe)
         {
+                return HasEnoughStock(StockThings(pawn.Map), recipe, QueuedRecipes(pawn, hospital));
+        }
+
+        // The recipes of the bills queued on this patient and on the other active patients.
+        public static List<RecipeDef> QueuedRecipes(Pawn pawn, HospitalMapComponent hospital)
+        {
                 var queued = new List<RecipeDef>();
                 foreach (var bill in pawn.health.surgeryBills.Bills) if (bill.recipe != null) queued.Add(bill.recipe);
                 foreach (var other in hospital.ActivePatientsList())
@@ -130,7 +143,7 @@ public static class DefaultSurgeryUtility
                         if (other == pawn || other?.health?.surgeryBills == null) continue;
                         foreach (var bill in other.health.surgeryBills.Bills) if (bill.recipe != null) queued.Add(bill.recipe);
                 }
-                return HasEnoughStock(StockThings(pawn.Map), recipe, queued);
+                return queued;
         }
 
         // Spawned, haulable, not forbidden things of the map (the pool the colonists draw ingredients from).

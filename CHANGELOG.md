@@ -4,6 +4,15 @@ Changes made in this fork ([mgrTDziedzic/Hospital-Fork](https://github.com/mgrTD
 relative to the original [Hospital](https://github.com/tomvd/Hospital) by Adamas (tomvd).
 Original code is © its author, licensed under GPLv3; modifications are © mgrTDziedzic, also GPLv3.
 
+## 3.6.0
+- Optional compatibility with Auto Surgery Policy (`tlupatac.AutoSurgeryPolicy`, new `Compat/AutoSurgeryPolicyCompat.cs`, key `AutoSurgeryPolicy` in `Compat/SupportedMods.cs`; reflection only, no assembly reference). New per-map setting "Auto Surgery Policy for patients" in Hospital Policies (shown only with the mod active; default None, patients unaffected): one of the mod's non-animal policies is used for active patients. Postfixes on `AutoSurgeryManager.GetTargetPawns` and `GetEffectivePolicy` add the patients; postfixes on `AutoSurgeryWorker.GetOrderableParts` and `CanOrderNonPartSurgery` limit what can be ordered for them:
+  - never: violations, organ harvesting, executions, hemogen extraction, implant removal, removal of the last vital organ, replacing a healthy part with one that is not better than natural, or a prosthetic with an equal or worse one;
+  - only when the research is finished, a colonist has the skill and the ingredients are in stock (counting bills already queued for patients), and only while the patient has fewer than 10 bills.
+- The setting is stored as policy id and label (`autoSurgeryPolicyId`, `autoSurgeryPolicyLabel`), is part of the default policies for new maps, is kept when the mod is removed, and is synced in Multiplayer. The mod's per-pawn timer entries of a patient are removed when the patient leaves the roster.
+- One info log line when the mod is detected; nothing is logged when it is absent. If the API differs or an exception occurs, one info line and no further patients are processed.
+- `DefaultSurgeryUtility`: new `FeasibilityRejection` and `QueuedRecipes`, split out of existing methods (no change for default surgeries).
+- New tests `ASP1`-`ASP7` (`AutoSurgeryPolicyTests.cs`; `ASP5`-`ASP7` require Auto Surgery Policy); `Default2` handles int and string settings.
+
 ## 3.5.1
 - Mod setting "Patient arrival rate": the range is 1% to 300% (was 1% to 100%). The default (100%) and the arrival rate at 100% are unchanged; at 300% and 20 or more free medical beds, about 26 patients a day arrive on average. The limits are now the constants `Settings.MinPatientArrivalRate` and `Settings.MaxPatientArrivalRate`, used by the slider and `IncidentSchedule/IncidentScheduler.cs`. Keyed `PatientArrivalRateTooltip` (1.6 and 1.7) describes values above 100%.
 - Mod setting "Maximum patient bill": the slider has one position past 10000, "Unlimited", stored in `maxPatientBill` as `Settings.UnlimitedPatientBill` (`int.MaxValue`). `BillingRuleset.BillCap` and `FinalPayout` read the new `Settings.EffectiveMaxPatientBill`, so no limit applies at that position. The range 1000 to 10000, the default (4000) and existing saved values are unchanged. The slider limits are now constants in `Settings`. New Keyed `HospitalMaxPatientBillUnlimited`; `MaxPatientBillTooltip` reworded (1.6 and 1.7).

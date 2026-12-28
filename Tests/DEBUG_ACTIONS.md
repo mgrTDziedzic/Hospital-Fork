@@ -1,6 +1,6 @@
 # Hospital debug actions
 
-Debug actions provided by the developer test mod **Hospital Tests (dev)** (`Tests/HospitalTests`, RimWorld 1.6).
+Debug actions provided by the developer test mod **Hospital Tests (dev)** (`Tests/HospitalTests`, RimWorld 1.6 and 1.7).
 They are not part of the released Hospital mod.
 
 Intended readers:

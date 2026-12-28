@@ -114,6 +114,28 @@ Support suggested by: Pasaway
 
 Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3797879473)
 
+### Auto Surgery Policy
+
+**Surgery on autopilot.** Write the rules once ("missing a leg, and a prosthetic one is in stock?
+Install it") and the mod adds the surgery bills by itself. On its own it looks after colonists,
+prisoners and colony animals; with this support, hospital patients can get a policy too. No more
+clicking through every new arrival to see which parts are missing.
+
+What's supported:
+- Hospital policies → Auto Surgery Policy for patients: pick one of the mod's policies (not an
+  animal policy). The setting is per map and defaults to None (patients are not affected).
+- The mod's conditions, intervals and pawn status window then include patients.
+- Never ordered on patients: organ harvesting and other violations, executions, hemogen
+  extraction, implant removal, removal of the last vital organ and replacing a part with a worse
+  one.
+- A surgery is ordered only when it is researched, a colonist can do it and the materials are in
+  stock, and while the patient has fewer than 10 bills. These surgeries are billed like any other.
+- The mod checks once per in-game hour, so a patient who leaves sooner gets no surgery from it.
+
+Support suggested by: Sigourney Weaver in Alien4
+
+Link: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3729953863)
+
 ### Multi-Doctor Surgery
 
 **Real surgical teams.** Big operations deserve more than one pair of hands. Put together
