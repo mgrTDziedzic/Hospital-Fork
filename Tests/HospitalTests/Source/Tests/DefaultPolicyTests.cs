@@ -117,6 +117,8 @@ namespace HospitalTests
         {
             Type t = f.FieldType;
             if (t == typeof(bool)) return !(bool)current;
+            if (t == typeof(int)) return (int)current + 7;
+            if (t == typeof(string)) return current + "x";
             if (t == typeof(DrugPolicy)) return NewDrugPolicy(ctx);
             if (t == typeof(FoodPolicy)) return NewFoodPolicy(ctx);
             if (t == typeof(List<bool>)) return ((List<bool>)current).Select(x => !x).ToList();

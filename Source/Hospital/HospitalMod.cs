@@ -28,6 +28,7 @@ namespace Hospital
                 Compat.IVDrugInfuserCompat.Startup();
                 Compat.ConnectedBedCompat.Startup();
                 Compat.ReconstructiveSurgeryCompat.Startup();
+                Compat.AutoSurgeryPolicyCompat.Startup();
             });
         }
         /// <summary>

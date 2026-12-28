@@ -111,6 +111,8 @@ namespace Hospital.MainTab
             }
             rect.y += 38f;
 
+            if (Compat.AutoSurgeryPolicyCompat.Active) DoAutoSurgeryPolicyRow(inRect.width, ref rect);
+
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.
             Widgets.Label(new Rect(0f, rect.y, inRect.width, 24f), "Blacklists".Translate());
             rect.y += 26f;
@@ -196,6 +198,30 @@ namespace Hospital.MainTab
             TooltipHandler.TipRegion(checkRect, "HospitalDrugTeetotalersTooltip".Translate());
             if (teetotal != before) hospital.SetDrugTeetotal(list, teetotal);
             rect.y += 28f;
+        }
+
+        // Auto Surgery Policy (optional mod): the policy whose surgeries are ordered for patients.
+        private void DoAutoSurgeryPolicyRow(float width, ref Rect rect)
+        {
+            Rect labelRect = new Rect(0f, rect.y, 230f, 28f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.LabelFit(labelRect, "HospitalAutoSurgeryPolicy".Translate());
+            GenUI.ResetLabelAlign();
+            TooltipHandler.TipRegion(new Rect(0f, rect.y, width, 28f), "HospitalAutoSurgeryPolicyTooltip".Translate());
+
+            var current = Compat.AutoSurgeryPolicyCompat.Resolve(hospital);
+            string buttonLabel = current != null ? Compat.AutoSurgeryPolicyCompat.LabelOf(current) : (string)"None".Translate();
+            if (Widgets.ButtonText(new Rect(232f, rect.y, width - 232f, 28f), buttonLabel))
+            {
+                var options = new List<FloatMenuOption> { new FloatMenuOption("None".Translate(), delegate { hospital.SetAutoSurgeryPolicy(null); }) };
+                foreach (var policy in Compat.AutoSurgeryPolicyCompat.PlayerPolicies())
+                {
+                    var localPolicy = policy;
+                    options.Add(new FloatMenuOption(Compat.AutoSurgeryPolicyCompat.LabelOf(localPolicy), delegate { hospital.SetAutoSurgeryPolicy(localPolicy); }));
+                }
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+            rect.y += 34f;
         }
 
         // Default policies of this save: used for every new map (new colony, gravship landing, ...).

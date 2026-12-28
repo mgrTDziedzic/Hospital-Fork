@@ -115,6 +115,17 @@ Lets you choose surgeries that every arriving patient gets automatically, whatev
   any other surgery, and a failed one counts as a failed surgery.
 - No default surgery is added once a patient has 10 bills, so there is room left for drug bills.
 
+### Auto Surgery Policy for patients
+With **Auto Surgery Policy** active, one of its policies can be used for patients.
+
+- **Hospital policies → Auto Surgery Policy for patients** (per map, default: None). The row is
+  shown only with the mod active; animal policies are not listed.
+- The mod then checks patients as it checks colonists, and its status window lists them.
+- Never ordered on patients: organ harvesting and other violations, executions, hemogen
+  extraction, implant removal, removal of the last vital organ and replacing a part with a worse
+  one. A surgery also needs finished research, a colonist with the skill, materials in stock and a
+  patient with fewer than 10 bills. The surgeries are billed like any other.
+
 ### Default policies for new maps
 Hospital policies belong to one map. The new map of a second colony or an Odyssey gravship landing
 therefore starts with the standard policies. A default stored in the save is applied to every new map.

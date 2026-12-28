@@ -45,6 +45,12 @@ namespace Hospital
         // Surgeries added as bills to every arriving patient the surgery applies to (Hospital Policies > Default surgeries).
         public List<RecipeDef> DefaultSurgeries = new List<RecipeDef>();
 
+        // Auto Surgery Policy (optional mod) policy used for patients: id and label, -1 = none. Kept as plain values, so
+        // they survive the mod being removed. See Compat/AutoSurgeryPolicyCompat.cs.
+        public int AutoSurgeryPolicyId = -1;
+        public string AutoSurgeryPolicyLabel;
+        internal object AutoSurgeryPolicyInstance; // the policy object last found, not saved
+
         public HospitalMapComponent(Map map) : base(map)
         {
             Patients = new Dictionary<Pawn, PatientData>();
@@ -100,6 +106,11 @@ namespace Hospital
             Scribe_Collections.Look(ref refusedDiseases, "refusedDiseases");
             Scribe_Collections.Look(ref refusedFactions, "refusedFactions");
             Scribe_Collections.Look(ref DefaultSurgeries, "defaultSurgeries", LookMode.Def);
+            // A renamed policy: update the stored label before it is written.
+            if (Scribe.mode == LoadSaveMode.Saving) Compat.AutoSurgeryPolicyCompat.Resolve(this);
+            Scribe_Values.Look(ref AutoSurgeryPolicyId, "autoSurgeryPolicyId", -1);
+            Scribe_Values.Look(ref AutoSurgeryPolicyLabel, "autoSurgeryPolicyLabel");
+            if (Scribe.mode == LoadSaveMode.LoadingVars) AutoSurgeryPolicyInstance = null;
             Scribe_Values.Look(ref openForBusiness, "openForBusiness", false);
             LookPolicy(ref PatientFoodPolicy, "PatientFoodPolicy", () => Current.Game.foodRestrictionDatabase.AllFoodRestrictions);
             PatientFoodPolicy ??= Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
@@ -122,6 +133,29 @@ namespace Hospital
             // Scribe_Collections.Look sets a collection to null when its node is missing from the
             // save (older mod version), so defaults have to be restored AFTER Look.
             if (Scribe.mode == LoadSaveMode.LoadingVars) EnsureValidSettings();
+        }
+
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            // Finds the stored policy once after loading, so that a later rename is followed.
+            Compat.AutoSurgeryPolicyCompat.Resolve(this);
+        }
+
+        // null = none. The policy is an Auto Surgery Policy object.
+        public void SetAutoSurgeryPolicy(object policy)
+        {
+            if (policy == null) SetAutoSurgeryPolicySynced(-1, null);
+            else SetAutoSurgeryPolicySynced(Compat.AutoSurgeryPolicyCompat.IdOf(policy), Compat.AutoSurgeryPolicyCompat.LabelOf(policy));
+        }
+
+        // Multiplayer sync method.
+        public void SetAutoSurgeryPolicySynced(int id, string label)
+        {
+            AutoSurgeryPolicyId = id;
+            AutoSurgeryPolicyLabel = label;
+            AutoSurgeryPolicyInstance = null;
+            Compat.AutoSurgeryPolicyCompat.Resolve(this);
         }
 
         private static List<DrugPolicy> AllDrugPolicies() => Current.Game.drugPolicyDatabase.AllPolicies;
@@ -437,7 +471,12 @@ namespace Hospital
         // off the map, destroyed by another mod, ...). They would keep a bed reserved forever.
         private void RemoveLostPatients()
         {
-            if (Patients.RemoveAll(pair => pair.Key == null || pair.Key.Destroyed || pair.Key.MapHeld != map) > 0)
+            if (Patients.RemoveAll(pair =>
+                {
+                    bool lost = pair.Key == null || pair.Key.Destroyed || pair.Key.MapHeld != map;
+                    if (lost) Compat.AutoSurgeryPolicyCompat.ForgetPatient(pair.Key);
+                    return lost;
+                }) > 0)
             {
                 MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
             }
@@ -629,6 +668,7 @@ namespace Hospital
         public void PatientLeftTheMap(Pawn pawn)
         {
             Patients.Remove(pawn);
+            Compat.AutoSurgeryPolicyCompat.ForgetPatient(pawn);
         }
 
         // A patient the player captured and recruited is now a colonist. Purge any lingering
@@ -642,7 +682,11 @@ namespace Hospital
             {
                 pawn.mindState.duty = null;
             }
-            if (wasKnown) MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+            if (wasKnown)
+            {
+                Compat.AutoSurgeryPolicyCompat.ForgetPatient(pawn);
+                MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+            }
         }
 
         public bool IsSurgeryRecipeAllowed(RecipeDef recipe)
