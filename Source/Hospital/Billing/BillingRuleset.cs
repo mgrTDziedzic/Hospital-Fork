@@ -131,7 +131,7 @@ namespace Hospital.Billing
         /// <summary>Highest total a bill can reach.</summary>
         public virtual float BillCap(BillingContext c)
         {
-            return HospitalMod.Settings.MaxPatientBill;
+            return HospitalMod.Settings.EffectiveMaxPatientBill;
         }
 
         /// <summary>What happens to the bill when a surgery failed (context: PatientData).</summary>
@@ -149,7 +149,7 @@ namespace Hospital.Billing
         /// <summary>Silver really paid when the patient leaves: the expected payout limited to this range.</summary>
         public virtual float FinalPayout(BillingContext c, float payout)
         {
-            return Mathf.Clamp(payout, 0, HospitalMod.Settings.MaxPatientBill);
+            return Mathf.Clamp(payout, 0, HospitalMod.Settings.EffectiveMaxPatientBill);
         }
 
         /// <summary>Goodwill the patient's faction gains when the patient leaves (context: Pawn, PatientData).</summary>

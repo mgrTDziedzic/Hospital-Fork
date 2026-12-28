@@ -92,7 +92,8 @@
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Multiplies the amount patients pay for treatment.\n\nDefault: 100%</SilverMultiplierTooltip>
     <MaxPatientBill>Maximum patient bill</MaxPatientBill>
-    <MaxPatientBillTooltip>The highest bill one patient can get, in silver. The limit applies to the bill before the silver multiplier and to the silver paid after it. With a multiplier below 100%, a patient therefore pays at most the limit times the multiplier.\n\nDefault: 4000</MaxPatientBillTooltip>
+    <HospitalMaxPatientBillUnlimited>Unlimited</HospitalMaxPatientBillUnlimited>
+    <MaxPatientBillTooltip>The highest amount of silver one patient can be charged. Move the slider all the way to the right for no limit.\n\nDefault: 4000</MaxPatientBillTooltip>
     <HospitalBillingRuleset>Billing ruleset</HospitalBillingRuleset>
     <HospitalBillingRulesetTooltip>Chooses the rules used to price treatment, pay out silver and award goodwill. "Original" is the billing of Hospital (Fork) 3.0.x.\n\nChange the ruleset only when there are no patients in the hospital: a bill that was started under one ruleset is finished under the other.\n\nDefault: Original</HospitalBillingRulesetTooltip>
     <HospitalBillingRuleset_Original>Original</HospitalBillingRuleset_Original>
@@ -104,7 +105,7 @@
     <EconomySettings>Economy</EconomySettings>
     <DifficultySettings>Difficulty</DifficultySettings>
     <PatientArrivalRate>Patient arrival rate</PatientArrivalRate>
-    <PatientArrivalRateTooltip>How often new patients arrive, as a percentage of the normal rate. At 100% and 20 or more free medical beds, about 8-9 patients a day on average, only during opening hours. Fewer free beds lower the rate. Arrivals stay random, so some days may have none. Mass casualty events are not affected.\n\nDefault: 100%</PatientArrivalRateTooltip>
+    <PatientArrivalRateTooltip>How often new patients arrive, as a percentage of the normal rate. At 100% and 20 or more free medical beds, about 8-9 patients a day on average, only during opening hours. Fewer free beds lower the rate. Arrivals stay random, so some days may have none. Mass casualty events are not affected. Values above 100% bring more patients: at 300% about 26 a day under the same conditions.\n\nDefault: 100%</PatientArrivalRateTooltip>
     <GoodwillGainMultiplier>Goodwill gain multiplier</GoodwillGainMultiplier>
     <GoodwillGainMultiplierTooltip>Multiplies the goodwill gained when satisfied patients leave.\n\nDefault: 100%</GoodwillGainMultiplierTooltip>
     <DeathGoodwillPenalty>Goodwill loss on patient death</DeathGoodwillPenalty>

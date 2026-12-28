@@ -227,6 +227,37 @@ namespace HospitalTests
             AssertBill(5100f, data.Bill, "no cap below the limit");
         }
 
+        // Given: MaxPatientBill Unlimited, SilverMultiplier 1 and a registered patient with bill 9990.
+        // When:  100 is added through AddToBill and through AddSurgeryBill, then the patient leaves (PatientLeaves).
+        // Then:  the bill is 10190 and 10190 silver is placed.
+        [HospitalTest("Bill7c: an Unlimited maximum bill limits neither the bill nor the payout")]
+        public static void BillUnlimited(TestContext ctx)
+        {
+            VanillaCompatTests.ProtectGoodwill(ctx);
+            PinMaxBill(ctx, Settings.UnlimitedPatientBill);
+            var settings = HospitalMod.Settings;
+            float oldMultiplier = settings.SilverMultiplier;
+            settings.SilverMultiplier = 1f;
+            ctx.OnCleanup(() => settings.SilverMultiplier = oldMultiplier);
+            var hospital = VanillaCompatTests.HospitalOf(ctx);
+            var patient = VanillaCompatTests.Visitor(ctx, false);
+            var data = VanillaCompatTests.Register(ctx, patient, 9990f);
+            patient.AddToBill(hospital, 100f);
+            AssertBill(10090f, data.Bill, "AddToBill above 10000");
+            hospital.AddSurgeryBill(patient, 100f);
+            AssertBill(10190f, data.Bill, "AddSurgeryBill above 10000");
+
+            var before = new HashSet<Thing>(ctx.Map.listerThings.ThingsOfDef(ThingDefOf.Silver));
+            float silverBefore = SilverOnMap(ctx.Map);
+            hospital.PatientLeaves(patient);
+            foreach (var t in ctx.Map.listerThings.ThingsOfDef(ThingDefOf.Silver).ToList())
+            {
+                var thing = t;
+                if (!before.Contains(thing)) ctx.OnCleanup(() => { if (!thing.Destroyed) thing.Destroy(); });
+            }
+            AssertBill(10190f, SilverOnMap(ctx.Map) - silverBefore, "payout above 10000");
+        }
+
         private static void PinMaxBill(TestContext ctx, int value)
         {
             var settings = HospitalMod.Settings;
